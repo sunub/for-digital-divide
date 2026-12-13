@@ -1,6 +1,10 @@
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { createAmountSlice, initialAmountState } from "./slices/amount-slice";
+import {
+  createCompletionSlice,
+  initialCompletionState,
+} from "./slices/completion-slice";
 import { createMemoSlice, initialMemoState } from "./slices/memo-slice";
 import {
   createRecipientSlice,
@@ -19,6 +23,7 @@ export const useTransferStore = create<TransferStore>()(
       ...createRecipientSlice(set, get, store),
       ...createAmountSlice(set, get, store),
       ...createMemoSlice(set, get, store),
+      ...createCompletionSlice(set, get, store),
 
       resetTransfer: () =>
         set({
@@ -26,6 +31,7 @@ export const useTransferStore = create<TransferStore>()(
           ...initialRecipientState,
           ...initialAmountState,
           ...initialMemoState,
+          ...initialCompletionState,
         }),
     }),
     {
@@ -39,6 +45,8 @@ export const useTransferStore = create<TransferStore>()(
         recipientAccountNumber: state.recipientAccountNumber,
         selectedRecipientAccount: state.selectedRecipientAccount,
         transferAmount: state.transferAmount,
+        isAmountConfirmed: state.isAmountConfirmed,
+        isTransferCompleted: state.isTransferCompleted,
         memoToRecipient: state.memoToRecipient,
         memoToMe: state.memoToMe,
       }),

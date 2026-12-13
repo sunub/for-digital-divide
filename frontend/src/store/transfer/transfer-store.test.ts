@@ -44,6 +44,8 @@ describe("useTransferStore", () => {
     useTransferStore.getState().setRecipient("홍길동", "국민은행", "987654321");
     useTransferStore.getState().setAmount("10000");
     useTransferStore.getState().setMemos("식비", "내 계좌 메모");
+    useTransferStore.getState().confirmAmount();
+    useTransferStore.getState().completeTransfer();
 
     useTransferStore.getState().resetTransfer();
 
@@ -56,6 +58,31 @@ describe("useTransferStore", () => {
       transferAmount: "",
       memoToRecipient: "",
       memoToMe: "",
+      isAmountConfirmed: false,
+      isTransferCompleted: false,
     });
+  });
+
+  it("invalidates the amount confirmation when the amount changes", async () => {
+    const { useTransferStore } = await import("./transfer-store");
+
+    useTransferStore.getState().setAmount("10000");
+    useTransferStore.getState().confirmAmount();
+    expect(useTransferStore.getState().isAmountConfirmed).toBe(true);
+
+    useTransferStore.getState().setAmount("1000");
+
+    expect(useTransferStore.getState().isAmountConfirmed).toBe(false);
+  });
+
+  it("clears the completed flag when a new transfer starts", async () => {
+    const { useTransferStore } = await import("./transfer-store");
+
+    useTransferStore.getState().completeTransfer();
+    expect(useTransferStore.getState().isTransferCompleted).toBe(true);
+
+    useTransferStore.getState().setSourceAccount(123456789, "CHECKING");
+
+    expect(useTransferStore.getState().isTransferCompleted).toBe(false);
   });
 });

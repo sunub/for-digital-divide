@@ -6,10 +6,9 @@ import { useEffect } from "react";
 import { AnimationPresenceWrapper } from "@/app/onboarding/OnboardingContentContainer/OnboardingContentContainer";
 import type { KeypadInfo } from "@/entities/keypad/keypad.model";
 import { useToast } from "@/provider/toast/hooks/useToast";
-import { useFunnel } from "@/shared/hooks/useFunnel/useFunnel";
 import { useIsMounted } from "@/shared/hooks/useIsMounted";
 import { useTransferStore } from "@/store/transfer/transfer-store";
-import { TRANSFER_STEPS } from "./funnelConfig";
+import { useTransferFunnel } from "./hooks/useTransferFunnel";
 import { AmountInputStep } from "./steps/AmountInputStep";
 import { ConfirmPinStep } from "./steps/ConfirmPinStep";
 import { RecipientInputStep } from "./steps/RecipientInputStep";
@@ -39,7 +38,7 @@ export function TransferContentContainer({
     }
   }, [isMounted, sourceAccount, router, showToast]);
 
-  const funnel = useFunnel(isMounted ? TRANSFER_STEPS : [], {});
+  const funnel = useTransferFunnel(isMounted);
   const currentStepId = funnel.currentStepId;
 
   if (!isMounted || !sourceAccount) {

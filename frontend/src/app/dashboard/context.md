@@ -9,7 +9,7 @@
 ## 2. Core Sub-domains
 - **Account Card Component (`ui/Account/`)**: Renders visual representation cards for accounts, supporting state tracking for balance visibility and loading indicators.
 - **Alert Controls (`ui/Alert/`)**: Reusable close button component designed to interface with Alert and Dialog containers.
-- **Transfer Route (`transfer/`)**: Child route served at `/dashboard/transfer`, preserving dashboard-authenticated navigation while rendering the standalone transfer funnel and guide layout.
+- **Transfer Route (`transfer/`)**: Child route served at `/dashboard/transfer`, preserving dashboard-authenticated navigation while rendering the standalone transfer funnel and guide layout. Step access is guarded by `shouldRender` predicates in `funnelConfig.ts` (recipient chosen → amount confirmed → transfer completed), fed from the transfer store through `hooks/useTransferFunnel.ts`; a URL for a step whose prerequisites are unmet is replaced with the first accessible step.
 - **Dashboard Sections (`ui/Dashboard/`)**:
   - **DashboardHeader**: Contains the greeting section (`UsernameSection`) that responds to mouse hover with spring-physics transitions, and the logout action trigger.
   - **RollingNumberList**: An animated number list that slides/rolls individual digits to dynamically increment or decrement the active balance representation.
@@ -48,6 +48,9 @@ dashboard/
 │   │   ├── guideContentData.ts
 │   │   └── components/
 │   ├── funnelConfig.ts
+│   ├── funnelConfig.test.ts
+│   ├── hooks/
+│   │   └── useTransferFunnel.ts
 │   ├── page.tsx
 │   └── steps/
 └── ui/

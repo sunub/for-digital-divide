@@ -13,6 +13,7 @@ export function AmountInputStep({ onNext }: { onNext: () => void }) {
     recipientAccountNumber,
     transferAmount,
     setAmount,
+    confirmAmount,
     sourceAccount,
   } = useTransferStore();
 
@@ -34,6 +35,13 @@ export function AmountInputStep({ onNext }: { onNext: () => void }) {
 
   const handleDelete = () => {
     setAmount(transferAmount.slice(0, -1));
+  };
+
+  // 확정 플래그가 summary 단계를 활성화한다. 처음 확정할 때는 퍼널이
+  // 새로 열린 단계로 자동 이동하고, 이미 확정된 상태면 onNext 가 이동한다.
+  const handleConfirm = () => {
+    confirmAmount();
+    onNext();
   };
 
   const displayAmount = transferAmount
@@ -97,7 +105,7 @@ export function AmountInputStep({ onNext }: { onNext: () => void }) {
       <Flex direction="column" gap={4}>
         <AmountNumpad onInput={handleInput} onDelete={handleDelete} />
         <Button
-          onClick={onNext}
+          onClick={handleConfirm}
           disabled={isButtonDisabled}
           variant="primary"
           size="wide"

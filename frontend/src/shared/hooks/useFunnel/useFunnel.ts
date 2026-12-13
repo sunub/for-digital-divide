@@ -47,7 +47,11 @@ export function useFunnel<T>(
 
   useEffect(() => {
     if (activeSteps.length > prevActiveLengthRef.current) {
-      if (currentIndex === prevActiveLengthRef.current - 1) {
+      // 이전에 활성 스텝이 없었다면(초기 마운트) 자동 전진 대상이 아니다.
+      if (
+        prevActiveLengthRef.current > 0 &&
+        currentIndex === prevActiveLengthRef.current - 1
+      ) {
         const nextStepId = activeSteps[currentIndex + 1]?.id;
         if (nextStepId) {
           const params = new URLSearchParams(searchParams.toString());

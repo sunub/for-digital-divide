@@ -22,6 +22,7 @@ export function ConfirmPinStep({ onNext, padInfo }: ConfirmPinStepProps) {
     recipientAccountNumber,
     transferAmount,
     recipientName,
+    completeTransfer,
   } = useTransferStore();
   const { openDrawer, closeDrawer } = useDevice();
 
@@ -50,6 +51,8 @@ export function ConfirmPinStep({ onNext, padInfo }: ConfirmPinStepProps) {
 
       if (result.success) {
         closeDrawer();
+        // 완료 플래그가 success 단계만 남기므로 퍼널이 success 로 교체 이동한다.
+        completeTransfer();
         onNext();
       } else {
         setErrorMsg(result.message || "이체 처리에 실패했습니다.");
