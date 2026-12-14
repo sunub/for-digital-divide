@@ -12,3 +12,7 @@
 ## 3. Usage Pattern
 - Invoked with a configurations list of `StepConfig<T>[]` and a reactive `formData: T`.
 - Provides `next`, `prev`, `navigateTo` methods, along with `currentIndex` and `currentStepId` for conditional UI rendering.
+
+## 4. Navigation Invariants
+- Invalid/inactive `step` param (`currentIndex === -1`): handled only by the default-step redirect (`router.replace`).
+- Auto-advance (`router.push`) fires only when `activeSteps` grows while the user is on a valid last step; it is skipped when `currentIndex === -1`, so passing `[]` first and injecting steps later never causes a double navigation.

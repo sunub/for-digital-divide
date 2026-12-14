@@ -47,7 +47,12 @@ export function useFunnel<T>(
 
   useEffect(() => {
     if (activeSteps.length > prevActiveLengthRef.current) {
-      if (currentIndex === prevActiveLengthRef.current - 1) {
+      // 현재 스텝이 유효하지 않은 경우(-1)는 위의 기본 스텝 리다이렉트가 담당하므로
+      // 자동 전진 대상에서 제외한다. (빈 배열 -> 스텝 주입 시 이중 내비게이션 방지)
+      if (
+        currentIndex !== -1 &&
+        currentIndex === prevActiveLengthRef.current - 1
+      ) {
         const nextStepId = activeSteps[currentIndex + 1]?.id;
         if (nextStepId) {
           const params = new URLSearchParams(searchParams.toString());

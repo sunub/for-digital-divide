@@ -6,8 +6,8 @@ import { motion } from "motion/react";
 import { useRouter } from "next/navigation";
 import { useShallow } from "zustand/react/shallow";
 import { useFunnel } from "@/shared/hooks/useFunnel/useFunnel";
-import { useIsMounted } from "@/shared/hooks/useIsMounted";
 import { useOnboardingStore } from "@/store/onboarding/onboarding-store";
+import { useOnboardingHasHydrated } from "@/store/onboarding/useOnboardingHasHydrated";
 import { ONBOARDING_STEPS } from "../funnelConfig";
 import { IdCardInfoStep } from "../IdCardInfoStep";
 import IdCardSelectionStep from "../IdCardSelectionStep";
@@ -51,7 +51,7 @@ export function AnimationPresenceWrapper({
 }
 
 export function OnboardingContentContainer() {
-  const isMounted = useIsMounted();
+  const hasHydrated = useOnboardingHasHydrated();
   const router = useRouter();
   const funnelConditionState = useOnboardingStore(
     useShallow((state) => ({
@@ -63,11 +63,11 @@ export function OnboardingContentContainer() {
   );
 
   const funnel = useFunnel(
-    isMounted ? ONBOARDING_STEPS : [],
+    hasHydrated ? ONBOARDING_STEPS : [],
     funnelConditionState,
   );
 
-  if (!isMounted) {
+  if (!hasHydrated) {
     return (
       <Flex
         direction={"column"}

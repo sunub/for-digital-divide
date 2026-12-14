@@ -19,6 +19,10 @@ To align with security best practices, the store is stored in `sessionStorage` u
 - **Whitelisted**: Name, Carrier, Phone, Masked Resident Numbers, Step Completion Flags, Terms Agreement.
 - **Blacklisted (Memory-Only)**: SMS OTP inputs (`smsCode`), bank account numbers (`accountNumber`), PIN credentials (`pinNumber`).
 
-## 4. Glossary
+## 4. Hydration Gate
+- **[useOnboardingHasHydrated.ts](file:///Users/sunub/workspace/for-digital-divide/frontend/src/store/onboarding/useOnboardingHasHydrated.ts)**: `useSyncExternalStore` hook over `persist.hasHydrated()` / `onHydrate` / `onFinishHydration`. Returns `false` on the server and during the React hydration render, `true` once the store is restored from `sessionStorage`.
+- Consumers that evaluate step guards (`shouldRender`) must gate on this hook instead of a generic mounted flag, so the guard never runs against un-restored initial state.
+
+## 5. Glossary
 - **Verify Resident Number (주민등록번호 마스킹)**: A partially masked RRN containing only the birthdate and gender digit (e.g. `960116-1000000`). Used to represent verification status without storing full credentials.
 - **Whitelist Persistence (화이트리스트 영속화)**: A mechanism allowing only low-risk, UX-improving user inputs to be written to browser session storage, automatically discarding high-risk secrets.
