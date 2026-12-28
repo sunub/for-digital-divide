@@ -1,33 +1,22 @@
-import { z } from "zod";
-import type { McpTool } from "./types.js";
-import { designSystemData, loadData } from "../data.js";
-import { ToolCategory } from "./category.js";
 import { auditStyles } from "@internal/design-system-linter";
+import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { z } from "zod";
+import { loadTokens } from "../data.js";
+import { jsonResult } from "../response.js";
 
-export const suggestSprinklesMatch: McpTool<{
-  style: z.ZodRecord<z.ZodString, z.ZodUnknown>;
-}> = {
-  name: "suggest_sprinkles_match",
-  annotations: {
-    category: ToolCategory.STYLING,
-    readOnlyHint: true,
-  },
-  schema: {
-    style: z.record(z.string(), z.unknown()),
-  },
-  handler: async ({ style }) => {
-    loadData();
-    const tokens = designSystemData.tokens;
-    
-    const { suggestions, explanations } = auditStyles(style, tokens);
-
-    return {
-      content: [
-        {
-          type: "text",
-          text: JSON.stringify({ suggestions, explanations }, null, 2),
-        },
-      ],
-    };
-  },
-};
+export function registerSuggestSprinklesMatch(server: McpServer): void {
+  server.registerTool(
+    "suggest_sprinkles_match",
+    {
+      description:
+        "Convert raw CSS declarations to sprinkle props. 'suggestions' are valid props; 'unmatched' have no token and need custom CSS.",
+      inputSchema: {
+        style: z
+          .record(z.string(), z.union([z.string(), z.number()]))
+          .describe('CSS in camelCase, e.g. {"padding":"12px"}'),
+      },
+      annotations: { readOnlyHint: true },
+    },
+    async ({ style }) => jsonResult(auditStyles(style, loadTokens().sprinkles)),
+  );
+}

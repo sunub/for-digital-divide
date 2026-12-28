@@ -2,6 +2,10 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
+import {
+  type ComponentApi,
+  extractComponentApis,
+} from "./mcp/component-props.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -82,7 +86,10 @@ function evaluateNode(
   if (ts.isObjectLiteralExpression(unwrapped)) {
     const obj: Record<string, unknown> = {};
     for (const prop of unwrapped.properties) {
-      if (ts.isPropertyAssignment(prop)) {
+      if (ts.isSpreadAssignment(prop)) {
+        const spread = evaluateNode(prop.expression, localDecls);
+        if (spread && typeof spread === "object") Object.assign(obj, spread);
+      } else if (ts.isPropertyAssignment(prop)) {
         const keyName =
           ts.isIdentifier(prop.name) || ts.isStringLiteral(prop.name)
             ? prop.name.text
@@ -148,12 +155,29 @@ function parseThemeTokens(filePath: string): unknown {
 }
 
 interface SprinklesResult {
-  shorthands?: Record<string, unknown>;
+  shorthands?: Record<string, string[]>;
   properties?: Record<string, unknown>;
 }
 
+/** prop 별 "키 → CSS 값" 표. 배열로 정의한 prop 은 키와 값이 같다. */
+function toValueTables(
+  properties: Record<string, unknown>,
+): Record<string, Record<string, unknown>> {
+  return Object.fromEntries(
+    Object.entries(properties).map(([prop, values]) => [
+      prop,
+      Array.isArray(values)
+        ? Object.fromEntries(values.map((v: unknown) => [String(v), v]))
+        : (values as Record<string, unknown>),
+    ]),
+  );
+}
+
 // Extract sprinkles from sprinkles.css.ts
-function parseSprinkles(filePath: string): SprinklesResult | null {
+function parseSprinkles(
+  filePath: string,
+  themeVars: unknown,
+): SprinklesResult | null {
   const code = fs.readFileSync(filePath, "utf-8");
   const sourceFile = ts.createSourceFile(
     filePath,
@@ -161,7 +185,7 @@ function parseSprinkles(filePath: string): SprinklesResult | null {
     ts.ScriptTarget.Latest,
     true,
   );
-  const localDecls = new Map<string, unknown>();
+  const localDecls = new Map<string, unknown>([["vars", themeVars]]);
   let sprinklesResult: SprinklesResult | null = null;
 
   function visit(node: ts.Node) {
@@ -259,10 +283,14 @@ interface StorybookExample {
 interface StorybookData {
   name: string;
   description: string;
-  importPath: string;
   props: Record<string, StorybookProp>;
   examples: StorybookExample[];
 }
+
+type ComponentMetadata = ComponentApi & {
+  description: string;
+  examples: StorybookExample[];
+};
 
 // 스토리가 상대 경로로 가져온 상수(argTypes 의 options 목록 등)를 읽어 온다.
 function collectImportedDecls(
@@ -317,7 +345,7 @@ function collectImportedDecls(
 }
 
 // Parse Storybook stories file
-function parseStorybook(filePath: string, importPath: string): StorybookData {
+function parseStorybook(filePath: string): StorybookData {
   const code = fs.readFileSync(filePath, "utf-8");
   const sourceFile = ts.createSourceFile(
     filePath,
@@ -478,7 +506,10 @@ function parseStorybook(filePath: string, importPath: string): StorybookData {
           // <StoryDoc> 으로 렌더하는 문서 화면용 스토리는 사용 예시가 아니므로 제외한다.
           const isDocPage = /^<StoryDoc\b/.test(exampleCode);
 
-          if (exampleCode && !isDocPage) {
+          // {...args} 는 스토리 밖에서는 의미가 없는 코드다
+          const needsStoryArgs = exampleCode.includes("{...args}");
+
+          if (exampleCode && !isDocPage && !needsStoryArgs) {
             examples.push({
               scenario: name,
               code: exampleCode,
@@ -494,7 +525,6 @@ function parseStorybook(filePath: string, importPath: string): StorybookData {
   return {
     name: componentName,
     description,
-    importPath,
     props,
     examples,
   };
@@ -512,48 +542,56 @@ function main() {
   // 2. Parse sprinkles
   const sprinklesFile = path.join(srcDir, "styles", "sprinkles.css.ts");
   console.log(`Parsing sprinkles config from ${sprinklesFile}...`);
-  const sprinkles = parseSprinkles(sprinklesFile);
+  const sprinkles = parseSprinkles(sprinklesFile, tokens);
+  if (!sprinkles?.properties) {
+    throw new Error(`No sprinkle properties found in ${sprinklesFile}`);
+  }
+  const values = toValueTables(sprinkles.properties);
+  const shorthands = sprinkles.shorthands ?? {};
 
   const mcpTokens = {
     ...(tokens as Record<string, unknown>),
-    sprinkles: sprinkles
-      ? {
-          shorthands: Object.keys(sprinkles.shorthands || {}),
-          properties: Object.keys(sprinkles.properties || {}),
-        }
-      : null,
+    sprinkles: { shorthands, values },
   };
 
   const tokensOut = path.join(distDir, "mcp-tokens.json");
   fs.writeFileSync(tokensOut, JSON.stringify(mcpTokens, null, 2));
   console.log(`Successfully generated tokens metadata at ${tokensOut}`);
 
-  // 3. Scan component and primitive stories
+  // 3. Component APIs from TypeScript types, descriptions and examples from stories
   // 디렉터리 이름이 곧 package.json exports 의 하위 경로다.
   const storyRoots = ["components", "primitives"] as const;
+  const sprinkleNames = new Set([
+    ...Object.keys(values),
+    ...Object.keys(shorthands),
+  ]);
+  const apis = extractComponentApis(pkgDir, storyRoots, sprinkleNames);
 
-  const mcpComponents: Record<string, StorybookData> = {};
-  function scanStories(dir: string, importPath: string) {
-    const entries = fs.readdirSync(dir, { withFileTypes: true });
-    for (const entry of entries) {
+  const stories: StorybookData[] = [];
+  function scanStories(dir: string): void {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
       const fullPath = path.join(dir, entry.name);
       if (entry.isDirectory()) {
-        scanStories(fullPath, importPath);
-      } else if (entry.isFile() && entry.name.endsWith(".stories.tsx")) {
+        scanStories(fullPath);
+      } else if (entry.name.endsWith(".stories.tsx")) {
         console.log(`Parsing story: ${entry.name}...`);
-        try {
-          const compData = parseStorybook(fullPath, importPath);
-          mcpComponents[compData.name] = compData;
-        } catch (err) {
-          console.error(`Failed to parse story file ${entry.name}:`, err);
-        }
+        stories.push(parseStorybook(fullPath));
       }
     }
   }
-  for (const root of storyRoots) {
-    const rootDir = path.join(srcDir, root);
-    console.log(`Scanning stories under ${rootDir}...`);
-    scanStories(rootDir, `@internal/design-system/${root}`);
+  for (const root of storyRoots) scanStories(path.join(srcDir, root));
+
+  const mcpComponents: Record<string, ComponentMetadata> = {};
+  for (const [name, api] of Object.entries(apis)) {
+    const story = stories.find((s) => s.name === name);
+    for (const [propName, info] of Object.entries(api.props)) {
+      info.description ||= story?.props[propName]?.description ?? "";
+    }
+    mcpComponents[name] = {
+      ...api,
+      description: story?.description ?? "",
+      examples: story?.examples ?? [],
+    };
   }
 
   const compsOut = path.join(distDir, "mcp-components.json");
@@ -562,4 +600,9 @@ function main() {
   console.log("MCP data generation completed successfully!");
 }
 
-main();
+try {
+  main();
+} catch (error) {
+  console.error("MCP data generation failed:", error);
+  process.exitCode = 1;
+}

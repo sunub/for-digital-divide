@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "tsup && tsx ./build.ts",
+    "build": "tsup && tsx ./build.ts && tsx scripts/build-mcp-data.ts",
     "build:mcp": "tsx scripts/build-mcp-data.ts",
     "lint": "pnpm exec biome lint --write",
     "ci": "pnpm exec biome ci",

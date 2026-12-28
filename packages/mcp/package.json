@@ -5,7 +5,7 @@
   "main": "index.js",
   "scripts": {
     "build": "tsc",
-    "test": "node test_mcp.js"
+    "test": "tsc && vitest run --root ."
   },
   "keywords": [],
   "author": "",

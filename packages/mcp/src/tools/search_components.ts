@@ -1,49 +1,51 @@
+import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
-import type { McpTool } from "./types.js";
-import { designSystemData, loadData } from "../data.js";
-import { ToolCategory } from "./category.js";
+import { type ComponentInfo, loadComponents } from "../data.js";
+import { jsonResult } from "../response.js";
 
 interface SearchResult {
   name: string;
-  description: string;
   importPath: string;
+  summary: string;
 }
 
-export const searchComponents: McpTool<{
-  query: z.ZodOptional<z.ZodString>;
-}> = {
-  name: "search_components",
-  annotations: {
-    category: ToolCategory.COMPONENTS,
-    readOnlyHint: true,
-  },
-  schema: {
-    query: z.string().optional(),
-  },
-  handler: async ({ query }) => {
-    loadData();
-    const components = designSystemData.components;
-    const results: SearchResult[] = [];
-    const q = query ? query.toLowerCase() : "";
+const firstSentence = (text: string): string =>
+  text.split(/(?<=[.다]\.?)\s/)[0] ?? "";
 
-    for (const name in components) {
-      const comp = components[name];
-      const matchesQuery =
-        !q ||
-        name.toLowerCase().includes(q) ||
-        (comp.description && comp.description.toLowerCase().includes(q));
+/** 이름이 일치할수록 앞에 둔다. 0 이면 결과에서 제외한다. */
+function score(component: ComponentInfo, query: string): number {
+  const name = component.name.toLowerCase();
+  if (!query || name === query) return 3;
+  if (name.includes(query)) return 2;
+  return component.description.toLowerCase().includes(query) ? 1 : 0;
+}
 
-      if (matchesQuery) {
-        results.push({
-          name: comp.name,
-          description: comp.description,
-          importPath: comp.importPath,
-        });
-      }
-    }
-
-    return {
-      content: [{ type: "text", text: JSON.stringify(results, null, 2) }],
-    };
-  },
-};
+export function registerSearchComponents(server: McpServer): void {
+  server.registerTool(
+    "search_components",
+    {
+      description:
+        "Find design system components and primitives, best match first. Omit query to list all. Then call get_component_detail.",
+      inputSchema: {
+        query: z
+          .string()
+          .describe("Part of a component name or description")
+          .optional(),
+      },
+      annotations: { readOnlyHint: true },
+    },
+    async ({ query = "" }) => {
+      const needle = query.trim().toLowerCase();
+      const results: SearchResult[] = Object.values(loadComponents())
+        .map((component) => ({ component, rank: score(component, needle) }))
+        .filter(({ rank }) => rank > 0)
+        .sort((a, b) => b.rank - a.rank)
+        .map(({ component }) => ({
+          name: component.name,
+          importPath: component.importPath,
+          summary: firstSentence(component.description),
+        }));
+      return jsonResult(results);
+    },
+  );
+}

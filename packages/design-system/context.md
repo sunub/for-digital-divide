@@ -3,7 +3,7 @@
 ## 1. Role and Purpose
 - **Design System Core**: This package is the centralized, monorepo-wide Design System for the "For-digital-divide" project. It is built using **Vanilla-Extract CSS** for type-safe styles, **Radix UI** for accessible primitives, and **motion** (Framer Motion) for highly interactive, polished micro-animations.
 - **Mobile-to-PC Simulators**: Provides responsive styling primitives and layout wrappers designed to match mobile UI structures rendered within desktop frames.
-- **AI-Agent & MCP Integration**: Houses the metadata compilation system. When running `pnpm build:mcp`, it parses token values and component stories using the TypeScript Compiler API (AST) to generate JSON datasets in the `dist/` directory:
+- **AI-Agent & MCP Integration**: Houses the metadata compilation system. When running `pnpm build:mcp`, it uses the TypeScript Compiler API (AST for tokens and stories, type checker for component props) to generate JSON datasets in the `dist/` directory:
   - `dist/mcp-tokens.json`: Compiled theme variables and Sprinkles utilities.
   - `dist/mcp-components.json`: Metadata for React components and primitives (stories under `src/components` and `src/primitives`), including prop types, descriptions, import paths, and story examples. Documentation-page stories rendered with `<StoryDoc>` are excluded from the examples.
   - These JSON outputs are dynamically loaded by the [MCP Server](file:///Users/sunub/workspace/for-digital-divide/packages/mcp/context.md) to answer design queries and suggest code mappings to AI agents.
@@ -40,7 +40,7 @@
 
 ### Build Scripts
 - [build.ts](file:///Users/sunub/workspace/for-digital-divide/packages/design-system/build.ts): Compiles and minifies CSS outputs using `lightningcss`.
-- [scripts/build-mcp-data.ts](file:///Users/sunub/workspace/for-digital-divide/packages/design-system/scripts/build-mcp-data.ts): Parses TS AST to extract component properties, descriptions, and story patterns to export JSON files for MCP consumption.
+- [scripts/build-mcp-data.ts](file:///Users/sunub/workspace/for-digital-divide/packages/design-system/scripts/build-mcp-data.ts): Parses token and sprinkle values from the AST, reads component props and defaults with the TypeScript type checker ([scripts/mcp/component-props.ts](file:///Users/sunub/workspace/for-digital-divide/packages/design-system/scripts/mcp/component-props.ts)), and takes descriptions and examples from stories. `pnpm build` runs it too, so the JSON survives tsup's `clean`.
 
 ---
 
@@ -78,7 +78,7 @@ packages/design-system/
 4. **`@layer utilities`**: 디자인 시스템이 제공하는 **Sprinkles Props** (가장 높은 우선순위. 앱 레벨의 커스텀 클래스나 컴포넌트의 기본 틀보다 우선하여 특정 토큰 값을 주입함)
 
 ### 용어 정의
-*   **Sprinkles Props**: `<Surface padding="16" />` 처럼 디자인 시스템의 토큰 범위 내에서 값을 주입하는 방식입니다. (`@layer utilities` 또는 unlayered로 강제 높은 우선순위 부여)
+*   **Sprinkles Props**: `<Surface padding={6} />` 처럼 (값은 px 이 아니라 토큰 키이며, 숫자 키는 숫자로 넘깁니다) 디자인 시스템의 토큰 범위 내에서 값을 주입하는 방식입니다. (`@layer utilities` 또는 unlayered로 강제 높은 우선순위 부여)
 *   **Custom className**: `<Surface className={myCustomStyle} />` 처럼 컴포넌트를 사용하는 곳에서 별도로 작성한 `style()`을 넘기는 방식입니다. (`@layer app` 내부에 작성 권장)
 
 ### 설계 결의 사항 (Architectural Decisions)
