@@ -264,8 +264,60 @@ interface StorybookData {
   examples: StorybookExample[];
 }
 
+// 스토리가 상대 경로로 가져온 상수(argTypes 의 options 목록 등)를 읽어 온다.
+function collectImportedDecls(
+  sourceFile: ts.SourceFile,
+  filePath: string,
+): Map<string, unknown> {
+  const imported = new Map<string, unknown>();
+
+  for (const statement of sourceFile.statements) {
+    if (
+      !ts.isImportDeclaration(statement) ||
+      !ts.isStringLiteral(statement.moduleSpecifier) ||
+      !statement.moduleSpecifier.text.startsWith(".")
+    ) {
+      continue;
+    }
+    const namedBindings = statement.importClause?.namedBindings;
+    if (!namedBindings || !ts.isNamedImports(namedBindings)) continue;
+
+    const modulePath = path.resolve(
+      path.dirname(filePath),
+      `${statement.moduleSpecifier.text}.ts`,
+    );
+    if (!fs.existsSync(modulePath)) continue;
+
+    const moduleSource = ts.createSourceFile(
+      modulePath,
+      fs.readFileSync(modulePath, "utf-8"),
+      ts.ScriptTarget.Latest,
+      true,
+    );
+    const moduleDecls = new Map<string, unknown>();
+    for (const moduleStatement of moduleSource.statements) {
+      if (!ts.isVariableStatement(moduleStatement)) continue;
+      for (const declaration of moduleStatement.declarationList.declarations) {
+        if (!declaration.initializer) continue;
+        const value = evaluateNode(declaration.initializer, moduleDecls);
+        if (value !== null) {
+          moduleDecls.set(declaration.name.getText(moduleSource), value);
+        }
+      }
+    }
+
+    for (const element of namedBindings.elements) {
+      const exportedName = (element.propertyName ?? element.name).text;
+      if (moduleDecls.has(exportedName)) {
+        imported.set(element.name.text, moduleDecls.get(exportedName));
+      }
+    }
+  }
+  return imported;
+}
+
 // Parse Storybook stories file
-function parseStorybook(filePath: string): StorybookData {
+function parseStorybook(filePath: string, importPath: string): StorybookData {
   const code = fs.readFileSync(filePath, "utf-8");
   const sourceFile = ts.createSourceFile(
     filePath,
@@ -279,7 +331,7 @@ function parseStorybook(filePath: string): StorybookData {
   const props: Record<string, StorybookProp> = {};
   const examples: StorybookExample[] = [];
 
-  const localDecls = new Map<string, unknown>();
+  const localDecls = collectImportedDecls(sourceFile, filePath);
   // Pre-populate local variables (e.g. variantOptions)
   function visitLocalDecls(node: ts.Node) {
     if (
@@ -423,7 +475,10 @@ function parseStorybook(filePath: string): StorybookData {
             exampleCode = `<${componentName}${attributes ? ` ${attributes}` : ""}>${children}</${componentName}>`;
           }
 
-          if (exampleCode) {
+          // <StoryDoc> 으로 렌더하는 문서 화면용 스토리는 사용 예시가 아니므로 제외한다.
+          const isDocPage = /^<StoryDoc\b/.test(exampleCode);
+
+          if (exampleCode && !isDocPage) {
             examples.push({
               scenario: name,
               code: exampleCode,
@@ -439,7 +494,7 @@ function parseStorybook(filePath: string): StorybookData {
   return {
     name: componentName,
     description,
-    importPath: `@internal/design-system/components`,
+    importPath,
     props,
     examples,
   };
@@ -473,21 +528,21 @@ function main() {
   fs.writeFileSync(tokensOut, JSON.stringify(mcpTokens, null, 2));
   console.log(`Successfully generated tokens metadata at ${tokensOut}`);
 
-  // 3. Scan components stories
-  const componentsDir = path.join(srcDir, "components");
-  console.log(`Scanning component stories under ${componentsDir}...`);
+  // 3. Scan component and primitive stories
+  // 디렉터리 이름이 곧 package.json exports 의 하위 경로다.
+  const storyRoots = ["components", "primitives"] as const;
 
   const mcpComponents: Record<string, StorybookData> = {};
-  function scanStories(dir: string) {
+  function scanStories(dir: string, importPath: string) {
     const entries = fs.readdirSync(dir, { withFileTypes: true });
     for (const entry of entries) {
       const fullPath = path.join(dir, entry.name);
       if (entry.isDirectory()) {
-        scanStories(fullPath);
+        scanStories(fullPath, importPath);
       } else if (entry.isFile() && entry.name.endsWith(".stories.tsx")) {
         console.log(`Parsing story: ${entry.name}...`);
         try {
-          const compData = parseStorybook(fullPath);
+          const compData = parseStorybook(fullPath, importPath);
           mcpComponents[compData.name] = compData;
         } catch (err) {
           console.error(`Failed to parse story file ${entry.name}:`, err);
@@ -495,7 +550,11 @@ function main() {
       }
     }
   }
-  scanStories(componentsDir);
+  for (const root of storyRoots) {
+    const rootDir = path.join(srcDir, root);
+    console.log(`Scanning stories under ${rootDir}...`);
+    scanStories(rootDir, `@internal/design-system/${root}`);
+  }
 
   const compsOut = path.join(distDir, "mcp-components.json");
   fs.writeFileSync(compsOut, JSON.stringify(mcpComponents, null, 2));

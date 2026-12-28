@@ -5,7 +5,7 @@
 - **Mobile-to-PC Simulators**: Provides responsive styling primitives and layout wrappers designed to match mobile UI structures rendered within desktop frames.
 - **AI-Agent & MCP Integration**: Houses the metadata compilation system. When running `pnpm build:mcp`, it parses token values and component stories using the TypeScript Compiler API (AST) to generate JSON datasets in the `dist/` directory:
   - `dist/mcp-tokens.json`: Compiled theme variables and Sprinkles utilities.
-  - `dist/mcp-components.json`: Metadata for React components, including prop types, descriptions, import paths, and story examples.
+  - `dist/mcp-components.json`: Metadata for React components and primitives (stories under `src/components` and `src/primitives`), including prop types, descriptions, import paths, and story examples. Documentation-page stories rendered with `<StoryDoc>` are excluded from the examples.
   - These JSON outputs are dynamically loaded by the [MCP Server](file:///Users/sunub/workspace/for-digital-divide/packages/mcp/context.md) to answer design queries and suggest code mappings to AI agents.
 
 ---
