@@ -1,0 +1,16 @@
+{
+  "subtype": "success",
+  "is_error": false,
+  "model": "claude-sonnet-5-5",
+  "num_turns": 1,
+  "duration_ms": 10053,
+  "total_cost_usd": 0.036488,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6611,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 1004
+  },
+  "permission_denials": [],
+  "result": "```tsx\nimport { Text, ThreeDButton } from \"@internal/design-system/components\";\nimport { Flex } from \"@internal/design-system/primitives\";\n\n// 디자인 시스템 문서의 컴포넌트 목록에 Tooltip 이 없어, 네이티브 title 속성으로 도움말을 대신했습니다.\n// Text 의 variant 키, ThreeDButton 의 variant 값, 레이아웃 prop 값은 문서에 없어 추정했으므로 타입 확인이 필요합니다.\nexport function Screen() {\n  return (\n    <Flex\n      as=\"main\"\n      direction=\"column\"\n      align=\"center\"\n      justify=\"center\"\n      gap={4}\n      padding={6}\n      minHeight=\"100vh\"\n      textAlign=\"center\"\n    >\n      <Text as=\"h1\" variant=\"display\">\n        이체가 완료되었어요\n      </Text>\n      <Text variant=\"body\">요청하신 금액을 안전하게 보냈어요.</Text>\n      <ThreeDButton type=\"button\" variant=\"confirm\" status=\"resolved\">\n        이체 완료\n      </ThreeDButton>\n      <Text\n        as=\"span\"\n        variant=\"caption\"\n        tabIndex={0}\n        title=\"이체 내역은 거래 내역에서 다시 확인할 수 있어요.\"\n      >\n        도움말\n      </Text>\n    </Flex>\n  );\n}\n```"
+}

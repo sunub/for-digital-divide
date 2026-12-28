@@ -1,0 +1,16 @@
+{
+  "subtype": "success",
+  "is_error": false,
+  "model": "claude-sonnet-5-5",
+  "num_turns": 1,
+  "duration_ms": 7000,
+  "total_cost_usd": 0.031424,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6470,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 554
+  },
+  "permission_denials": [],
+  "result": "```tsx\nimport { Button, Surface, Text, TextField } from \"@internal/design-system/components\";\nimport { Flex } from \"@internal/design-system/primitives\";\n\nexport function Screen() {\n  return (\n    <Surface tone=\"subtle\" padding=\"24\">\n      <Flex direction=\"column\" gap=\"16\">\n        <Text as=\"h2\">인증번호 확인</Text>\n        <Text>문자로 받은 인증번호 6자리를 입력해 주세요.</Text>\n        <TextField\n          label=\"인증번호\"\n          inputMode=\"numeric\"\n          autoComplete=\"one-time-code\"\n          maxLength={6}\n          status=\"error\"\n          errorMessage=\"인증번호가 일치하지 않습니다. 다시 확인해 주세요.\"\n        />\n        <Button type=\"button\" status=\"idle\">\n          확인\n        </Button>\n      </Flex>\n    </Surface>\n  );\n}\n```"
+}

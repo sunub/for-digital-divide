@@ -1,0 +1,16 @@
+{
+  "subtype": "success",
+  "is_error": false,
+  "model": "claude-sonnet-5-5",
+  "num_turns": 13,
+  "duration_ms": 13129,
+  "total_cost_usd": 0.0486951,
+  "usage": {
+    "input_tokens": 6,
+    "cache_creation_input_tokens": 7747,
+    "cache_read_input_tokens": 9451,
+    "output_tokens": 1675
+  },
+  "permission_denials": [],
+  "result": "```tsx\nimport { useState } from \"react\";\nimport {\n  AlertDialog,\n  AlertDialogAction,\n  AlertDialogCancel,\n  AlertDialogContent,\n  AlertDialogDescription,\n  AlertDialogFooter,\n  AlertDialogHeader,\n  AlertDialogTitle,\n  AlertDialogTrigger,\n  Button,\n} from \"@internal/design-system/components\";\nimport { Flex } from \"@internal/design-system/primitives\";\n\ntype CancelTransferDialogProps = {\n  open: boolean;\n  onOpenChange: (open: boolean) => void;\n  onConfirm: () => void;\n};\n\nfunction CancelTransferDialog({\n  open,\n  onOpenChange,\n  onConfirm,\n}: CancelTransferDialogProps) {\n  return (\n    <AlertDialog open={open} onOpenChange={onOpenChange}>\n      <AlertDialogTrigger asChild>\n        <Button type=\"button\" variant=\"destructive\">\n          송금 취소\n        </Button>\n      </AlertDialogTrigger>\n      <AlertDialogContent>\n        <AlertDialogHeader>\n          <AlertDialogTitle>송금을 취소할까요?</AlertDialogTitle>\n          <AlertDialogDescription>\n            취소한 송금은 되돌릴 수 없습니다. 다시 보내려면 새로 송금해야 합니다.\n          </AlertDialogDescription>\n        </AlertDialogHeader>\n        <AlertDialogFooter>\n          <AlertDialogCancel asChild>\n            <Button type=\"button\" variant=\"default\">\n              돌아가기\n            </Button>\n          </AlertDialogCancel>\n          <AlertDialogAction asChild>\n            <Button type=\"button\" variant=\"destructive\" onClick={onConfirm}>\n              취소 확인\n            </Button>\n          </AlertDialogAction>\n        </AlertDialogFooter>\n      </AlertDialogContent>\n    </AlertDialog>\n  );\n}\n\nexport function Screen() {\n  const [open, setOpen] = useState(false);\n\n  const handleConfirm = () => {\n    setOpen(false);\n  };\n\n  return (\n    <Flex justifyContent=\"center\" alignItems=\"center\" p={6}>\n      <CancelTransferDialog\n        open={open}\n        onOpenChange={setOpen}\n        onConfirm={handleConfirm}\n      />\n    </Flex>\n  );\n}\n```"
+}

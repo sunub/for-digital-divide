@@ -1,0 +1,16 @@
+{
+  "subtype": "success",
+  "is_error": false,
+  "model": "claude-sonnet-5-5",
+  "num_turns": 8,
+  "duration_ms": 12837,
+  "total_cost_usd": 0.0540976,
+  "usage": {
+    "input_tokens": 6,
+    "cache_creation_input_tokens": 9596,
+    "cache_read_input_tokens": 9516,
+    "output_tokens": 1475
+  },
+  "permission_denials": [],
+  "result": "```tsx\nimport { type FormEvent, useEffect, useState } from \"react\";\nimport {\n  Button,\n  Surface,\n  Text,\n  TextField,\n} from \"@internal/design-system/components\";\nimport { Flex } from \"@internal/design-system/primitives\";\n\nconst CODE_LENGTH = 6;\n\nexport function Screen() {\n  const [code, setCode] = useState(\"1234\");\n  const [isError, setIsError] = useState(true);\n  const [isPending, setIsPending] = useState(false);\n\n  useEffect(() => {\n    if (!isPending) return;\n\n    // 실제 인증 API 호출로 교체하세요.\n    const timer = setTimeout(() => {\n      setIsError(code.length !== CODE_LENGTH);\n      setIsPending(false);\n    }, 1500);\n\n    return () => clearTimeout(timer);\n  }, [isPending, code]);\n\n  const handleSubmit = (event: FormEvent) => {\n    event.preventDefault();\n    setIsError(false);\n    setIsPending(true);\n  };\n\n  return (\n    <Flex justifyContent=\"center\" padding={6}>\n      <Surface tone=\"subtle\" width=\"full\" maxWidth=\"10rem\">\n        <Flex as=\"form\" direction=\"column\" gap={4} onSubmit={handleSubmit}>\n          <Text as=\"h2\" variant=\"title\">\n            인증번호 확인\n          </Text>\n          <Text variant=\"description\">\n            문자로 전송된 6자리 인증번호를 입력해 주세요.\n          </Text>\n          <TextField\n            labelContent=\"인증번호\"\n            placeholder=\"6자리 숫자\"\n            inputMode=\"numeric\"\n            autoComplete=\"one-time-code\"\n            maxLength={CODE_LENGTH}\n            value={code}\n            disabled={isPending}\n            isError={isError}\n            errorMessage=\"인증번호가 올바르지 않습니다. 다시 확인해 주세요.\"\n            onChange={(event) => {\n              setCode(event.target.value);\n              setIsError(false);\n            }}\n          />\n          <Button\n            type=\"submit\"\n            variant=\"primary\"\n            size=\"lg\"\n            status={isPending ? \"pending\" : \"idle\"}\n          >\n            확인\n          </Button>\n        </Flex>\n      </Surface>\n    </Flex>\n  );\n}\n```"
+}

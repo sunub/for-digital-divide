@@ -1,0 +1,16 @@
+{
+  "subtype": "success",
+  "is_error": false,
+  "model": "claude-sonnet-5-5",
+  "num_turns": 1,
+  "duration_ms": 8153,
+  "total_cost_usd": 0.034118,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6616,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 765
+  },
+  "permission_denials": [],
+  "result": "```tsx\nimport { useState } from \"react\";\nimport { Button, Surface, Text, TextField } from \"@internal/design-system/components\";\nimport { Flex } from \"@internal/design-system/primitives\";\n\nexport function Screen() {\n  const [code, setCode] = useState(\"\");\n  const [pending, setPending] = useState(false);\n  const [hasError, setHasError] = useState(true);\n\n  return (\n    <Surface tone=\"subtle\" padding={6}>\n      <Flex\n        as=\"form\"\n        flexDirection=\"column\"\n        gap={4}\n        onSubmit={(event: React.FormEvent) => {\n          event.preventDefault();\n          setHasError(code.length !== 6);\n          setPending(code.length === 6);\n        }}\n      >\n        <Text as=\"h2\">인증번호 확인</Text>\n        <Text>문자로 받은 6자리 인증번호를 입력해 주세요.</Text>\n        <TextField\n          label=\"인증번호\"\n          inputMode=\"numeric\"\n          autoComplete=\"one-time-code\"\n          maxLength={6}\n          value={code}\n          onChange={(event: React.ChangeEvent<HTMLInputElement>) => {\n            setCode(event.target.value);\n            setHasError(false);\n          }}\n          error={hasError}\n          errorMessage={hasError ? \"인증번호 6자리를 정확히 입력해 주세요.\" : undefined}\n        />\n        <Button type=\"submit\" status={pending ? \"pending\" : \"idle\"} disabled={pending}>\n          확인\n        </Button>\n      </Flex>\n    </Surface>\n  );\n}\n```"
+}

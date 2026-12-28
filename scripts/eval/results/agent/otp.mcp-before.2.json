@@ -1,0 +1,16 @@
+{
+  "subtype": "success",
+  "is_error": false,
+  "model": "claude-sonnet-5-5",
+  "num_turns": 8,
+  "duration_ms": 14914,
+  "total_cost_usd": 0.0778531,
+  "usage": {
+    "input_tokens": 6,
+    "cache_creation_input_tokens": 14812,
+    "cache_read_input_tokens": 16131,
+    "output_tokens": 1698
+  },
+  "permission_denials": [],
+  "result": "```tsx\nimport { useState, type ChangeEvent, type FormEvent } from \"react\";\nimport { Button, Surface, Text, TextField } from \"@internal/design-system/components\";\nimport { Flex } from \"@internal/design-system/primitives\";\n\nconst CODE_LENGTH = 6;\n\nasync function verifyCode(code: string): Promise<boolean> {\n  // TODO: 실제 인증번호 확인 API로 교체하세요.\n  return code === \"123456\";\n}\n\nexport function Screen() {\n  const [code, setCode] = useState(\"\");\n  const [errorMessage, setErrorMessage] = useState(\n    \"인증번호가 일치하지 않습니다. 다시 입력해 주세요.\",\n  );\n  const [isPending, setIsPending] = useState(false);\n\n  const handleChange = (event: ChangeEvent<HTMLInputElement>) => {\n    setCode(event.target.value);\n    setErrorMessage(\"\");\n  };\n\n  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {\n    event.preventDefault();\n    if (isPending) return;\n\n    setIsPending(true);\n    setErrorMessage(\"\");\n    try {\n      const isValid = await verifyCode(code);\n      if (!isValid) {\n        setErrorMessage(\"인증번호가 일치하지 않습니다. 다시 입력해 주세요.\");\n      }\n    } catch {\n      setErrorMessage(\"확인에 실패했습니다. 잠시 후 다시 시도해 주세요.\");\n    } finally {\n      setIsPending(false);\n    }\n  };\n\n  return (\n    <Surface tone=\"subtle\">\n      <form onSubmit={handleSubmit} noValidate>\n        <Flex direction=\"column\" alignItems=\"stretch\" gap={4}>\n          <Text as=\"h2\" variant=\"title\">\n            인증번호 확인\n          </Text>\n          <Text variant=\"description\">\n            문자로 받은 인증번호 6자리를 입력해 주세요.\n          </Text>\n          <TextField\n            labelContent=\"인증번호\"\n            placeholder=\"인증번호 6자리\"\n            inputMode=\"numeric\"\n            autoComplete=\"one-time-code\"\n            maxLength={CODE_LENGTH}\n            value={code}\n            onChange={handleChange}\n            disabled={isPending}\n            isError={errorMessage !== \"\"}\n            errorMessage={errorMessage}\n          />\n          <Button type=\"submit\" variant=\"primary\" status={isPending ? \"pending\" : \"idle\"}>\n            확인\n          </Button>\n        </Flex>\n      </form>\n    </Surface>\n  );\n}\n```"
+}

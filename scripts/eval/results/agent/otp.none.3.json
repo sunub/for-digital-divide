@@ -1,0 +1,16 @@
+{
+  "subtype": "success",
+  "is_error": false,
+  "model": "claude-sonnet-5-5",
+  "num_turns": 1,
+  "duration_ms": 6857,
+  "total_cost_usd": 0.01198,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 1174,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 728
+  },
+  "permission_denials": [],
+  "result": "```tsx\nimport { useState } from \"react\";\nimport { Button, TextField } from \"@internal/design-system/components\";\nimport { Stack, Surface, Text } from \"@internal/design-system/primitives\";\n\nexport function Screen() {\n  const [code, setCode] = useState(\"\");\n  const [error, setError] = useState(false);\n  const [loading, setLoading] = useState(false);\n\n  const handleConfirm = async () => {\n    if (!/^\\d{6}$/.test(code)) {\n      setError(true);\n      return;\n    }\n\n    setError(false);\n    setLoading(true);\n    try {\n      await new Promise<void>((resolve) => setTimeout(resolve, 1500));\n    } finally {\n      setLoading(false);\n    }\n  };\n\n  return (\n    <Surface tone=\"subtle\" padding=\"lg\" radius=\"md\">\n      <Stack direction=\"vertical\" gap=\"md\">\n        <Text as=\"h2\" variant=\"title\">\n          인증번호 확인\n        </Text>\n        <Text variant=\"body\">문자로 받은 6자리 인증번호를 입력해 주세요.</Text>\n        <TextField\n          label=\"인증번호\"\n          value={code}\n          inputMode=\"numeric\"\n          autoComplete=\"one-time-code\"\n          maxLength={6}\n          error={error}\n          errorMessage={error ? \"인증번호 6자리를 정확히 입력해 주세요.\" : undefined}\n          onChange={(event: React.ChangeEvent<HTMLInputElement>) => {\n            setCode(event.target.value);\n            setError(false);\n          }}\n        />\n        <Button variant=\"primary\" loading={loading} onClick={handleConfirm}>\n          확인\n        </Button>\n      </Stack>\n    </Surface>\n  );\n}\n```"
+}

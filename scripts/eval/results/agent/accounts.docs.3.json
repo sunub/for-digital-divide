@@ -1,0 +1,16 @@
+{
+  "subtype": "success",
+  "is_error": false,
+  "model": "claude-sonnet-5-5",
+  "num_turns": 1,
+  "duration_ms": 7835,
+  "total_cost_usd": 0.034460000000000005,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6629,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 794
+  },
+  "permission_denials": [],
+  "result": "```tsx\nimport { Badge, Button, ButtonGroup, Text } from \"@internal/design-system/components\";\nimport { Box, Flex } from \"@internal/design-system/primitives\";\n\nconst accounts = [\n  { id: \"salary\", name: \"급여 계좌\", balance: \"2,450,000원\", status: \"정상\" },\n  { id: \"living\", name: \"생활비 계좌\", balance: \"830,000원\", status: \"정상\" },\n  { id: \"saving\", name: \"저축 계좌\", balance: \"12,000,000원\", status: \"정상\" },\n];\n\nexport function Screen() {\n  return (\n    <Flex direction=\"column\" gap={6} padding={4}>\n      <Flex as=\"ul\" direction=\"column\" gap={3}>\n        {accounts.map((account) => (\n          <Flex\n            as=\"li\"\n            key={account.id}\n            direction=\"row\"\n            alignItems=\"center\"\n            justifyContent=\"space-between\"\n            gap={3}\n          >\n            <Text as=\"span\" variant=\"body\">\n              {account.name}\n            </Text>\n            <Text as=\"span\" variant=\"bodyStrong\">\n              {account.balance}\n            </Text>\n            <Badge tone=\"success\">{account.status}</Badge>\n          </Flex>\n        ))}\n      </Flex>\n      <Box>\n        <ButtonGroup orientation=\"vertical\">\n          <Button type=\"button\" variant=\"primary\">\n            이체\n          </Button>\n          <Button type=\"button\" variant=\"ghost\">\n            내역\n          </Button>\n        </ButtonGroup>\n      </Box>\n    </Flex>\n  );\n}\n```"
+}

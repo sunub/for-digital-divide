@@ -1,0 +1,16 @@
+{
+  "subtype": "success",
+  "is_error": false,
+  "model": "claude-sonnet-5-5",
+  "num_turns": 9,
+  "duration_ms": 10302,
+  "total_cost_usd": 0.065046,
+  "usage": {
+    "input_tokens": 8,
+    "cache_creation_input_tokens": 12987,
+    "cache_read_input_tokens": 27020,
+    "output_tokens": 1038
+  },
+  "permission_denials": [],
+  "result": "```tsx\nimport { Text, ThreeDButton, Tooltip } from \"@internal/design-system/components\";\nimport { Flex } from \"@internal/design-system/primitives\";\n\nexport function Screen() {\n  return (\n    <Flex\n      direction=\"column\"\n      alignItems=\"center\"\n      justifyContent=\"center\"\n      gap={6}\n      padding={6}\n      width=\"full\"\n      minHeight=\"fullDvh\"\n      backgroundColor=\"background\"\n      borderRadius=\"sm\"\n      textAlign=\"center\"\n    >\n      <Text as=\"h1\" variant=\"hero\">\n        이체 완료\n      </Text>\n      <Text variant=\"description\">\n        요청하신 금액이 정상적으로 이체되었습니다.\n      </Text>\n      <ThreeDButton variant=\"confirm\" status=\"resolved\">\n        완료\n      </ThreeDButton>\n      <Tooltip.Provider>\n        <Tooltip.Trigger variant=\"default\" size=\"default\">\n          도움말\n        </Tooltip.Trigger>\n        <Tooltip.Content>\n          이체 결과는 거래 내역에서 다시 확인할 수 있습니다.\n        </Tooltip.Content>\n      </Tooltip.Provider>\n    </Flex>\n  );\n}\n```"
+}

@@ -1,0 +1,16 @@
+{
+  "subtype": "success",
+  "is_error": false,
+  "model": "claude-sonnet-5-5",
+  "num_turns": 17,
+  "duration_ms": 21104,
+  "total_cost_usd": 0.1370245,
+  "usage": {
+    "input_tokens": 10,
+    "cache_creation_input_tokens": 26480,
+    "cache_read_input_tokens": 48945,
+    "output_tokens": 2619
+  },
+  "permission_denials": [],
+  "result": "```tsx\nimport { Badge, Button, ButtonGroup, Text } from \"@internal/design-system/components\";\nimport { Flex } from \"@internal/design-system/primitives\";\n\nconst accounts = [\n  { id: \"salary\", name: \"급여 통장\", balance: \"2,450,000원\", status: \"정상\" },\n  { id: \"savings\", name: \"저축 예금\", balance: \"12,800,000원\", status: \"정상\" },\n  { id: \"living\", name: \"생활비 통장\", balance: \"386,500원\", status: \"정상\" },\n];\n\nexport function Screen() {\n  return (\n    <Flex as=\"main\" direction=\"column\" gap={6} padding={4}>\n      <Text as=\"h1\" variant=\"title\">\n        계좌 요약\n      </Text>\n\n      <Flex as=\"ul\" direction=\"column\" gap={3} margin={0} padding={0}>\n        {accounts.map((account) => (\n          <Flex\n            as=\"li\"\n            key={account.id}\n            alignItems=\"center\"\n            justifyContent=\"space-between\"\n            flexWrap=\"wrap\"\n            gap={3}\n          >\n            <Text as=\"span\" variant=\"body\">\n              {account.name}\n            </Text>\n            <Text as=\"span\" variant=\"bodyStrong\">\n              {account.balance}\n            </Text>\n            <Badge tone=\"success\">{account.status}</Badge>\n          </Flex>\n        ))}\n      </Flex>\n\n      <ButtonGroup\n        orientation=\"vertical\"\n        aria-label=\"계좌 작업\"\n        gap={2}\n        margin={0}\n        padding={0}\n      >\n        <Button variant=\"primary\">이체</Button>\n        <Button variant=\"transparent\">내역</Button>\n      </ButtonGroup>\n    </Flex>\n  );\n}\n```"
+}

@@ -1,0 +1,16 @@
+{
+  "subtype": "success",
+  "is_error": false,
+  "model": "claude-sonnet-5-5",
+  "num_turns": 8,
+  "duration_ms": 10968,
+  "total_cost_usd": 0.057657099999999996,
+  "usage": {
+    "input_tokens": 6,
+    "cache_creation_input_tokens": 11299,
+    "cache_read_input_tokens": 6791,
+    "output_tokens": 1177
+  },
+  "permission_denials": [],
+  "result": "```tsx\nimport { useState } from \"react\";\nimport { Button, Surface, Text, TextField } from \"@internal/design-system/components\";\nimport { Flex } from \"@internal/design-system/primitives\";\n\nexport function Screen() {\n  const [code, setCode] = useState(\"123456\");\n  const [isError, setIsError] = useState(true);\n  const [isPending, setIsPending] = useState(false);\n\n  const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {\n    setCode(event.target.value);\n    setIsError(false);\n  };\n\n  const handleConfirm = () => {\n    setIsPending(true);\n  };\n\n  return (\n    <Surface tone=\"subtle\" padding={8}>\n      <Flex direction=\"column\" alignItems=\"stretch\" gap={4}>\n        <Flex direction=\"column\" alignItems=\"stretch\" gap={2}>\n          <Text as=\"h2\" variant=\"title\">\n            인증번호 확인\n          </Text>\n          <Text variant=\"description\">\n            문자로 받은 인증번호 6자리를 입력해 주세요.\n          </Text>\n        </Flex>\n        <TextField\n          labelContent=\"인증번호\"\n          placeholder=\"6자리 숫자 입력\"\n          inputMode=\"numeric\"\n          autoComplete=\"one-time-code\"\n          maxLength={6}\n          value={code}\n          onChange={handleChange}\n          disabled={isPending}\n          isError={isError}\n          errorMessage=\"인증번호가 일치하지 않습니다. 다시 확인해 주세요.\"\n        />\n        <Button\n          variant=\"primary\"\n          size=\"lg\"\n          status={isPending ? \"pending\" : \"idle\"}\n          disabled={code.length !== 6}\n          onClick={handleConfirm}\n        >\n          확인\n        </Button>\n      </Flex>\n    </Surface>\n  );\n}\n```"
+}
