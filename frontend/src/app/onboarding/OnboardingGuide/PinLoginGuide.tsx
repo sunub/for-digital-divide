@@ -26,8 +26,7 @@ export function PinLoginGuide() {
       >
         <Text as="p" variant="body" color={"text"}>
           등록된 기기에서만 4자리 간편 비밀번호 로그인이 제공되어 해킹 및 도용
-          위험을 원천 차단합니다. 5회 이상 입력 오류 시 계정 보호를 위해 이메일
-          본인 확인이 필요합니다.
+          위험을 원천 차단합니다.
         </Text>
       </Instruction.InfoBox>
     </Instruction.Panel>

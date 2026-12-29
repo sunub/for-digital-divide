@@ -208,7 +208,7 @@ export const TRANSFER_GUIDE_CONTENT: Record<string, TransferGuideContent> = {
     warnings: [
       {
         id: "pin-security-warning",
-        text: "간편 비밀번호는 누구에게도 알려주지 마세요. 입력 실패가 반복되면 인증이 제한될 수 있습니다.",
+        text: "간편 비밀번호는 누구에게도 알려주지 마세요.",
       },
     ],
   },
