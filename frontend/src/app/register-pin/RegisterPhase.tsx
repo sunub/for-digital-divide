@@ -23,7 +23,7 @@ export function RegisterPhase({
         action={pinRegisterAction}
         title="간편 비밀번호 등록"
         className={style.registerPinForm}
-        description="사용하실 6자리 핀 번호를 입력해 주세요."
+        description="사용하실 4자리 핀 번호를 입력해 주세요."
         onSuccess={() => router.replace(confirmPath)}
       >
         <Device.Drawer>

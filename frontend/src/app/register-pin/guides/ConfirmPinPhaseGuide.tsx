@@ -27,7 +27,7 @@ export function ConfirmPinPhaseGuide() {
         <span className={styles.titleHighlight}>다시 한번 확인합니다</span>
       </h1>
       <p className={styles.description}>
-        설정 과정에서 오타가 발생하지 않도록, 방금 입력한 6자리 비밀번호를
+        설정 과정에서 오타가 발생하지 않도록, 방금 입력한 4자리 비밀번호를
         동일하게 한 번 더 입력해 주세요.
       </p>
 
@@ -74,7 +74,7 @@ export function ConfirmPinPhaseGuide() {
         <ul className={styles.stepList}>
           <li className={styles.stepItem}>
             <div className={styles.stepNumber}>1</div>
-            <span>앞서 입력한 6자리 숫자를 다시 입력합니다.</span>
+            <span>앞서 입력한 4자리 숫자를 다시 입력합니다.</span>
           </li>
           <li className={styles.stepItem}>
             <div className={styles.stepNumber}>2</div>

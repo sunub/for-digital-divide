@@ -29,7 +29,7 @@ export function LoginMethodSelectionGuide() {
         }
       >
         <Text as="p" variant="body" color={"text"}>
-          자주 사용하시는 기기라면 6자리 <strong>PIN 로그인</strong>을 등록하여
+          자주 사용하시는 기기라면 4자리 <strong>PIN 로그인</strong>을 등록하여
           더 편리하게 거래하실 수 있습니다. 처음 접속하셨거나 다른 기기라면{" "}
           <strong>이메일 로그인</strong>을 이용해 주세요.
         </Text>
