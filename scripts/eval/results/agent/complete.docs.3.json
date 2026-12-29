@@ -1,0 +1,16 @@
+{
+  "subtype": "success",
+  "is_error": false,
+  "model": "claude-sonnet-5-5",
+  "num_turns": 1,
+  "duration_ms": 9218,
+  "total_cost_usd": 0.034714,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6610,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 827
+  },
+  "permission_denials": [],
+  "result": "```tsx\nimport { Text, ThreeDButton } from \"@internal/design-system/components\";\nimport { Flex } from \"@internal/design-system/primitives\";\n\nexport function Screen() {\n  return (\n    <Flex\n      as=\"main\"\n      flexDirection=\"column\"\n      alignItems=\"center\"\n      justifyContent=\"center\"\n      minHeight=\"100vh\"\n      gap={4}\n      padding={6}\n    >\n      <Text as=\"h1\" variant=\"display\">\n        이체가 완료되었어요\n      </Text>\n      <Text as=\"p\" variant=\"body\">\n        요청하신 금액이 받는 분 계좌로 정상 입금되었어요.\n      </Text>\n      <ThreeDButton variant=\"confirm\" status=\"resolved\">\n        이체 완료\n      </ThreeDButton>\n      {/* 제공된 컴포넌트 목록에 Tooltip이 없어 브라우저 기본 도움말(title)로 대체 */}\n      <Text as=\"span\" variant=\"body\" tabIndex={0} title=\"이체 내역은 거래 내역에서 다시 확인할 수 있어요.\">\n        도움말\n      </Text>\n    </Flex>\n  );\n}\n```"
+}

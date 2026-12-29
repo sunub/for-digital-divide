@@ -1,0 +1,16 @@
+{
+  "subtype": "success",
+  "is_error": false,
+  "model": "claude-sonnet-5-5",
+  "num_turns": 10,
+  "duration_ms": 18086,
+  "total_cost_usd": 0.11974200000000002,
+  "usage": {
+    "input_tokens": 8,
+    "cache_creation_input_tokens": 23415,
+    "cache_read_input_tokens": 29860,
+    "output_tokens": 2308
+  },
+  "permission_denials": [],
+  "result": "```tsx\nimport { useId, useState } from \"react\";\nimport {\n  AlertDialog,\n  AlertDialogAction,\n  AlertDialogCancel,\n  AlertDialogContent,\n  AlertDialogDescription,\n  AlertDialogFooter,\n  AlertDialogHeader,\n  AlertDialogTitle,\n  AlertDialogTrigger,\n  Button,\n} from \"@internal/design-system/components\";\n\nexport function Screen() {\n  const [open, setOpen] = useState(false);\n  const titleId = useId();\n  const descriptionId = useId();\n\n  return (\n    <AlertDialog open={open} onOpenChange={setOpen}>\n      <AlertDialogTrigger asChild>\n        <Button variant=\"destructive\">송금 취소</Button>\n      </AlertDialogTrigger>\n      <AlertDialogContent\n        aria-labelledby={titleId}\n        aria-describedby={descriptionId}\n      >\n        <AlertDialogHeader>\n          <AlertDialogTitle id={titleId}>\n            송금을 취소하시겠습니까?\n          </AlertDialogTitle>\n          <AlertDialogDescription id={descriptionId}>\n            취소한 송금은 되돌릴 수 없습니다. 다시 보내려면 송금을 새로 신청해야\n            합니다.\n          </AlertDialogDescription>\n        </AlertDialogHeader>\n        <AlertDialogFooter>\n          <AlertDialogCancel asChild>\n            <Button variant=\"transparent\">닫기</Button>\n          </AlertDialogCancel>\n          <AlertDialogAction asChild>\n            <Button variant=\"destructive\">송금 취소 확인</Button>\n          </AlertDialogAction>\n        </AlertDialogFooter>\n      </AlertDialogContent>\n    </AlertDialog>\n  );\n}\n```"
+}

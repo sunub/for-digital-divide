@@ -1,0 +1,16 @@
+{
+  "subtype": "success",
+  "is_error": false,
+  "model": "claude-sonnet-5-5",
+  "num_turns": 1,
+  "duration_ms": 17807,
+  "total_cost_usd": 0.046566,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6443,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2079
+  },
+  "permission_denials": [],
+  "result": "```tsx\nimport { useEffect, useId, useRef } from \"react\";\nimport { Button, Surface, Text } from \"@internal/design-system/components\";\nimport { Flex } from \"@internal/design-system/primitives\";\nimport { useState } from \"react\";\n\n// 문서에 AlertDialog 컴포넌트가 없어, 네이티브 <dialog>와 role=\"alertdialog\"로 구성했습니다.\n// Button의 variant=\"danger\"는 문서에 값 목록이 없어 가정한 이름이므로 타입 확인이 필요합니다.\n\ninterface CancelTransferDialogProps {\n  open: boolean;\n  onOpenChange: (open: boolean) => void;\n  onConfirm: () => void;\n}\n\nfunction CancelTransferDialog({\n  open,\n  onOpenChange,\n  onConfirm,\n}: CancelTransferDialogProps) {\n  const dialogRef = useRef<HTMLDialogElement>(null);\n  const titleId = useId();\n  const descriptionId = useId();\n\n  useEffect(() => {\n    const dialog = dialogRef.current;\n    if (!dialog) return;\n\n    if (open && !dialog.open) {\n      dialog.showModal();\n    } else if (!open && dialog.open) {\n      dialog.close();\n    }\n  }, [open]);\n\n  return (\n    <>\n      <Button\n        type=\"button\"\n        variant=\"danger\"\n        aria-haspopup=\"dialog\"\n        aria-expanded={open}\n        onClick={() => onOpenChange(true)}\n      >\n        송금 취소\n      </Button>\n\n      <dialog\n        ref={dialogRef}\n        role=\"alertdialog\"\n        aria-labelledby={titleId}\n        aria-describedby={descriptionId}\n        onCancel={(event) => {\n          event.preventDefault();\n          onOpenChange(false);\n        }}\n        onClose={() => {\n          if (open) onOpenChange(false);\n        }}\n      >\n        <Surface padding=\"24\">\n          <Flex direction=\"column\" gap=\"16\">\n            <Text as=\"h2\" id={titleId}>\n              송금을 취소할까요?\n            </Text>\n            <Text id={descriptionId}>\n              취소한 송금은 되돌릴 수 없어요. 다시 보내려면 처음부터 입력해야 해요.\n            </Text>\n            <Flex justifyContent=\"flex-end\" gap=\"8\">\n              <Button type=\"button\" onClick={() => onOpenChange(false)}>\n                돌아가기\n              </Button>\n              <Button\n                type=\"button\"\n                variant=\"danger\"\n                onClick={() => {\n                  onConfirm();\n                  onOpenChange(false);\n                }}\n              >\n                취소 확인\n              </Button>\n            </Flex>\n          </Flex>\n        </Surface>\n      </dialog>\n    </>\n  );\n}\n\nexport function Screen() {\n  const [open, setOpen] = useState(false);\n  const [cancelled, setCancelled] = useState(false);\n\n  return (\n    <Flex direction=\"column\" gap=\"16\" padding=\"24\">\n      <CancelTransferDialog\n        open={open}\n        onOpenChange={setOpen}\n        onConfirm={() => setCancelled(true)}\n      />\n      <Text role=\"status\">{cancelled ? \"송금이 취소되었어요.\" : \"\"}</Text>\n    </Flex>\n  );\n}\n```"
+}

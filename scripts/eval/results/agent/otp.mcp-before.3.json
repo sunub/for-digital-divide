@@ -1,0 +1,16 @@
+{
+  "subtype": "success",
+  "is_error": false,
+  "model": "claude-sonnet-5-5",
+  "num_turns": 5,
+  "duration_ms": 11140,
+  "total_cost_usd": 0.0428198,
+  "usage": {
+    "input_tokens": 4,
+    "cache_creation_input_tokens": 7561,
+    "cache_read_input_tokens": 3078,
+    "output_tokens": 1226
+  },
+  "permission_denials": [],
+  "result": "```tsx\nimport { useEffect, useState } from \"react\";\nimport { Button, Surface, Text, TextField } from \"@internal/design-system/components\";\nimport { Flex } from \"@internal/design-system/primitives\";\n\nexport function Screen() {\n  const [code, setCode] = useState(\"123456\");\n  const [isError, setIsError] = useState(true);\n  const [isPending, setIsPending] = useState(false);\n\n  useEffect(() => {\n    if (!isPending) return;\n\n    // 실제 인증 API 연동 전까지 사용하는 임시 처리입니다.\n    const timer = setTimeout(() => {\n      setIsPending(false);\n      setIsError(true);\n    }, 1500);\n\n    return () => clearTimeout(timer);\n  }, [isPending]);\n\n  return (\n    <Surface tone=\"subtle\">\n      <Flex direction=\"column\" gap={6}>\n        <Flex direction=\"column\" gap={3}>\n          <Text as=\"h2\" variant=\"title\">\n            인증번호 확인\n          </Text>\n          <Text variant=\"body\" color=\"text\">\n            문자로 받은 인증번호 6자리를 입력해 주세요.\n          </Text>\n        </Flex>\n        <TextField\n          labelContent=\"인증번호\"\n          placeholder=\"인증번호 6자리\"\n          inputMode=\"numeric\"\n          autoComplete=\"one-time-code\"\n          maxLength={6}\n          value={code}\n          onChange={(event) => {\n            setCode(event.target.value);\n            setIsError(false);\n          }}\n          disabled={isPending}\n          isError={isError}\n          errorMessage=\"인증번호가 일치하지 않습니다. 다시 확인해 주세요.\"\n        />\n        <Button\n          type=\"button\"\n          variant=\"primary\"\n          size=\"lg\"\n          status={isPending ? \"pending\" : \"idle\"}\n          disabled={code.length !== 6}\n          onClick={() => {\n            setIsError(false);\n            setIsPending(true);\n          }}\n        >\n          확인\n        </Button>\n      </Flex>\n    </Surface>\n  );\n}\n```"
+}

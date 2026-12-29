@@ -1,0 +1,16 @@
+{
+  "subtype": "success",
+  "is_error": false,
+  "model": "claude-sonnet-5-5",
+  "num_turns": 1,
+  "duration_ms": 6972,
+  "total_cost_usd": 0.011266,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 1178,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 655
+  },
+  "permission_denials": [],
+  "result": "```tsx\nimport { useState } from \"react\";\nimport { Button, Surface, Text, TextField } from \"@internal/design-system/components\";\nimport { VStack } from \"@internal/design-system/primitives\";\n\nexport function Screen() {\n  const [code, setCode] = useState(\"\");\n  const [loading, setLoading] = useState(false);\n  const [errorMessage, setErrorMessage] = useState<string | undefined>(\n    \"인증번호가 일치하지 않습니다. 다시 확인해 주세요.\",\n  );\n\n  const handleConfirm = () => {\n    if (code.length !== 6) {\n      setErrorMessage(\"인증번호 6자리를 입력해 주세요.\");\n      return;\n    }\n    setErrorMessage(undefined);\n    setLoading(true);\n  };\n\n  return (\n    <Surface tone=\"subtle\" padding=\"lg\" radius=\"md\">\n      <VStack gap=\"md\">\n        <Text as=\"h2\" variant=\"title\">\n          인증번호 확인\n        </Text>\n        <Text variant=\"body\">문자로 받은 인증번호 6자리를 입력해 주세요.</Text>\n        <TextField\n          label=\"인증번호\"\n          value={code}\n          onChange={(event) => {\n            setCode(event.target.value);\n            setErrorMessage(undefined);\n          }}\n          inputMode=\"numeric\"\n          autoComplete=\"one-time-code\"\n          maxLength={6}\n          error={Boolean(errorMessage)}\n          errorMessage={errorMessage}\n        />\n        <Button loading={loading} onClick={handleConfirm}>\n          확인\n        </Button>\n      </VStack>\n    </Surface>\n  );\n}\n```"
+}

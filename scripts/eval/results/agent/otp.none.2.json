@@ -1,0 +1,16 @@
+{
+  "subtype": "success",
+  "is_error": false,
+  "model": "claude-sonnet-5-5",
+  "num_turns": 1,
+  "duration_ms": 7671,
+  "total_cost_usd": 0.012483999999999999,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 1180,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 776
+  },
+  "permission_denials": [],
+  "result": "```tsx\nimport { Button, Surface, Text, TextField } from \"@internal/design-system/components\";\nimport { Stack } from \"@internal/design-system/primitives\";\nimport { useState } from \"react\";\n\nexport function Screen() {\n  const [code, setCode] = useState(\"\");\n  const [error, setError] = useState<string | undefined>(undefined);\n  const [isPending, setIsPending] = useState(false);\n\n  const handleChange = (value: string) => {\n    setCode(value);\n    setError(undefined);\n  };\n\n  const handleConfirm = async () => {\n    if (!/^\\d{6}$/.test(code)) {\n      setError(\"인증번호 6자리를 숫자로 입력해 주세요.\");\n      return;\n    }\n\n    setIsPending(true);\n    try {\n      // 실제 인증 API 호출로 교체하세요.\n      await Promise.resolve();\n    } catch {\n      setError(\"인증번호를 확인하지 못했습니다. 다시 시도해 주세요.\");\n    } finally {\n      setIsPending(false);\n    }\n  };\n\n  return (\n    <Surface tone=\"subtle\" padding=\"lg\">\n      <Stack direction=\"column\" gap=\"md\">\n        <Text as=\"h2\" variant=\"title\">\n          인증번호 확인\n        </Text>\n        <Text as=\"p\" variant=\"body\">\n          문자로 받은 인증번호 6자리를 입력해 주세요.\n        </Text>\n        <TextField\n          label=\"인증번호\"\n          value={code}\n          onChange={handleChange}\n          inputMode=\"numeric\"\n          autoComplete=\"one-time-code\"\n          maxLength={6}\n          isInvalid={error !== undefined}\n          errorMessage={error}\n        />\n        <Button variant=\"primary\" isLoading={isPending} onPress={handleConfirm}>\n          확인\n        </Button>\n      </Stack>\n    </Surface>\n  );\n}\n```"
+}

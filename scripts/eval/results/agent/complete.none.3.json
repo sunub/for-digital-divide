@@ -1,0 +1,16 @@
+{
+  "subtype": "success",
+  "is_error": false,
+  "model": "claude-sonnet-5-5",
+  "num_turns": 1,
+  "duration_ms": 5946,
+  "total_cost_usd": 0.009396,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 1173,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 470
+  },
+  "permission_denials": [],
+  "result": "```tsx\nimport { Text, ThreeDButton, Tooltip } from \"@internal/design-system/components\";\nimport { VStack } from \"@internal/design-system/primitives\";\n\nexport function Screen() {\n  return (\n    <VStack align=\"center\" justify=\"center\" gap=\"lg\" minHeight=\"screen\">\n      <VStack align=\"center\" gap=\"sm\">\n        <Text as=\"h1\" variant=\"display\">\n          이체가 완료되었어요\n        </Text>\n        <Text as=\"p\" variant=\"body\" color=\"secondary\">\n          요청하신 금액이 정상적으로 보내졌어요.\n        </Text>\n      </VStack>\n      <ThreeDButton variant=\"confirm\">이체 완료</ThreeDButton>\n      <Tooltip content=\"이체 내역은 거래 내역에서 확인할 수 있어요.\">\n        <Text as=\"button\" variant=\"caption\" color=\"secondary\">\n          도움말\n        </Text>\n      </Tooltip>\n    </VStack>\n  );\n}\n```"
+}

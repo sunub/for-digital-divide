@@ -1,0 +1,16 @@
+{
+  "subtype": "success",
+  "is_error": false,
+  "model": "claude-sonnet-5-5",
+  "num_turns": 9,
+  "duration_ms": 11559,
+  "total_cost_usd": 0.060412600000000004,
+  "usage": {
+    "input_tokens": 6,
+    "cache_creation_input_tokens": 11813,
+    "cache_read_input_tokens": 7686,
+    "output_tokens": 1238
+  },
+  "permission_denials": [],
+  "result": "```tsx\nimport { Badge, Button, ButtonGroup, Text } from \"@internal/design-system/components\";\nimport { Flex } from \"@internal/design-system/primitives\";\n\nconst accounts = [\n  { id: \"salary\", name: \"급여 통장\", balance: \"2,450,000원\", status: \"정상\" },\n  { id: \"living\", name: \"생활비 통장\", balance: \"830,500원\", status: \"정상\" },\n  { id: \"saving\", name: \"저축 통장\", balance: \"12,000,000원\", status: \"정상\" },\n];\n\nexport function Screen() {\n  return (\n    <Flex direction=\"column\" alignItems=\"stretch\" gap={6} padding={6}>\n      <Text as=\"h1\" variant=\"title\">\n        계좌 요약\n      </Text>\n\n      <ul>\n        {accounts.map((account) => (\n          <li key={account.id}>\n            <Flex\n              direction=\"row\"\n              alignItems=\"center\"\n              justifyContent=\"space-between\"\n              flexWrap=\"wrap\"\n              gap={3}\n              padding={3}\n              backgroundColor=\"transparent\"\n            >\n              <Text variant=\"body\">{account.name}</Text>\n              <Text variant=\"bodyStrong\">{account.balance}</Text>\n              <Badge tone=\"success\">{account.status}</Badge>\n            </Flex>\n          </li>\n        ))}\n      </ul>\n\n      <ButtonGroup orientation=\"vertical\">\n        <Button variant=\"primary\">이체</Button>\n        <Button variant=\"transparent\">내역</Button>\n      </ButtonGroup>\n    </Flex>\n  );\n}\n```"
+}

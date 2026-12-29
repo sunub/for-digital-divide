@@ -1,130 +1,113 @@
+export interface SprinkleDefinition {
+  /** prop → sprinkle 키 → CSS 값 */
+  values: Record<string, Record<string, unknown>>;
+  /** shorthand → 실제 prop 목록 */
+  shorthands: Record<string, string[]>;
+}
+
+export type SprinkleKey = string | number;
+
 export interface AuditResult {
-  suggestions: Record<string, unknown>;
+  /** 그대로 sprinkle prop 으로 쓸 수 있는 값만 담는다 */
+  suggestions: Record<string, SprinkleKey>;
+  /** 대응하는 토큰이나 prop 이 없어 직접 처리해야 하는 입력 */
+  unmatched: Record<string, unknown>;
   explanations: string[];
+}
+
+const PROP_ALIASES: Record<string, string> = { background: "backgroundColor" };
+
+/** 두 방향의 값이 같으면 하나의 shorthand 로 합친다. 먼저 적은 것을 우선한다. */
+const MERGEABLE_SHORTHANDS: readonly string[] = [
+  "px",
+  "py",
+  "mx",
+  "my",
+  "size",
+  "placeItems",
+];
+
+function normalize(value: unknown): string {
+  return String(value).trim().toLowerCase();
+}
+
+/** CSS 값에 대응하는 sprinkle 키를 모두 찾는다. 값이 일치하는 것이 키 이름보다 우선한다. */
+function findKeys(
+  table: Record<string, unknown>,
+  value: unknown,
+): SprinkleKey[] {
+  const wanted = normalize(value);
+  const candidates =
+    typeof value === "number" && value !== 0
+      ? [wanted, `${wanted}px`]
+      : [wanted];
+
+  let keys = Object.keys(table).filter((key) =>
+    candidates.slice(-1).includes(normalize(table[key])),
+  );
+  if (keys.length === 0) {
+    keys = Object.keys(table).filter(
+      (key) =>
+        candidates.includes(normalize(table[key])) || normalize(key) === wanted,
+    );
+  }
+  // 타입이 숫자 키를 요구하므로 "3" 은 3 으로 돌려준다
+  return keys.map((key) => (/^-?\d+(\.\d+)?$/.test(key) ? Number(key) : key));
 }
 
 export function auditStyles(
   style: Record<string, unknown>,
-  tokens: Record<string, Record<string, unknown>>,
+  sprinkles: SprinkleDefinition,
 ): AuditResult {
-  const suggestions: Record<string, unknown> = {};
+  const resolved = new Map<string, SprinkleKey>();
+  const unmatched: Record<string, unknown> = {};
   const explanations: string[] = [];
 
-  function findToken(category: string, value: unknown): string | null {
-    const catObj = tokens[category];
-    if (!catObj) return null;
+  for (const [input, value] of Object.entries(style)) {
+    const name = PROP_ALIASES[input] ?? input;
+    const targets = Object.hasOwn(sprinkles.shorthands, name)
+      ? sprinkles.shorthands[name]
+      : [name];
 
-    const valStr = String(value).trim().toLowerCase();
-
-    for (const key in catObj) {
-      const catVal = String(catObj[key]).trim().toLowerCase();
-      if (catVal === valStr) {
-        return key;
-      }
+    if (!targets.every((t) => Object.hasOwn(sprinkles.values, t))) {
+      unmatched[input] = value;
+      explanations.push(`'${input}' is not a sprinkle prop`);
+      continue;
     }
-    return null;
+    const keys = findKeys(sprinkles.values[targets[0]], value);
+    if (keys.length === 0) {
+      unmatched[input] = value;
+      explanations.push(`No token equals '${input}: ${String(value)}'`);
+      continue;
+    }
+    for (const target of targets) resolved.set(target, keys[0]);
+    const others =
+      keys.length > 1 ? ` (same value: ${keys.slice(1).join(", ")})` : "";
+    explanations.push(
+      `'${input}: ${String(value)}' -> ${String(keys[0])}${others}`,
+    );
   }
 
-  for (const [prop, val] of Object.entries(style)) {
-    if (prop === "color" || prop === "backgroundColor" || prop === "bg") {
-      const matchedToken = findToken("color", val);
-      if (matchedToken) {
-        const targetProp =
-          prop === "bg" ? "bg" : prop === "backgroundColor" ? "bg" : "color";
-        suggestions[targetProp] = matchedToken;
-        explanations.push(
-          `Matched style '${prop}: ${val}' to color token '${matchedToken}'`,
-        );
-      } else {
-        suggestions[prop] = val;
-        explanations.push(
-          `No exact color token match found for '${prop}: ${val}'`,
-        );
-      }
-    } else if (
-      [
-        "padding",
-        "paddingTop",
-        "paddingBottom",
-        "paddingLeft",
-        "paddingRight",
-        "margin",
-        "marginTop",
-        "marginBottom",
-        "marginLeft",
-        "marginRight",
-        "p",
-        "px",
-        "py",
-        "m",
-        "mx",
-        "my",
-        "gap",
-      ].includes(prop)
-    ) {
-      const matchedToken = findToken("space", val);
-      if (matchedToken) {
-        let targetProp = prop;
-        if (prop === "padding") targetProp = "p";
-        else if (prop === "margin") targetProp = "m";
-
-        suggestions[targetProp] = matchedToken;
-        explanations.push(
-          `Matched style '${prop}: ${val}' to space token '${matchedToken}'`,
-        );
-      } else if (
-        val === "auto" &&
-        ["margin", "marginLeft", "marginRight", "mx", "my"].includes(prop)
-      ) {
-        suggestions[prop] = "auto";
-        explanations.push(`Kept margin auto value`);
-      } else {
-        suggestions[prop] = val;
-        explanations.push(
-          `No exact space token match found for '${prop}: ${val}'`,
-        );
-      }
-    } else {
-      suggestions[prop] = val;
+  const suggestions: Record<string, SprinkleKey> = {};
+  for (const shorthand of MERGEABLE_SHORTHANDS) {
+    const targets = sprinkles.shorthands[shorthand];
+    if (!targets) continue;
+    const first = resolved.get(targets[0]);
+    if (first === undefined) continue;
+    if (targets.every((t) => resolved.get(t) === first)) {
+      suggestions[shorthand] = first;
+      for (const t of targets) resolved.delete(t);
     }
   }
-
-  if (
-    suggestions.paddingLeft &&
-    suggestions.paddingRight &&
-    suggestions.paddingLeft === suggestions.paddingRight
-  ) {
-    suggestions.px = suggestions.paddingLeft;
-    delete suggestions.paddingLeft;
-    delete suggestions.paddingRight;
-  }
-  if (
-    suggestions.paddingTop &&
-    suggestions.paddingBottom &&
-    suggestions.paddingTop === suggestions.paddingBottom
-  ) {
-    suggestions.py = suggestions.paddingTop;
-    delete suggestions.paddingTop;
-    delete suggestions.paddingBottom;
-  }
-  if (
-    suggestions.marginLeft &&
-    suggestions.marginRight &&
-    suggestions.marginLeft === suggestions.marginRight
-  ) {
-    suggestions.mx = suggestions.marginLeft;
-    delete suggestions.marginLeft;
-    delete suggestions.marginRight;
-  }
-  if (
-    suggestions.marginTop &&
-    suggestions.marginBottom &&
-    suggestions.marginTop === suggestions.marginBottom
-  ) {
-    suggestions.my = suggestions.marginTop;
-    delete suggestions.marginTop;
-    delete suggestions.marginBottom;
+  const singles: Record<string, string> = {
+    padding: "p",
+    margin: "m",
+    backgroundColor: "bg",
+  };
+  for (const [prop, key] of resolved) {
+    const short = singles[prop];
+    suggestions[short && sprinkles.shorthands[short] ? short : prop] = key;
   }
 
-  return { suggestions, explanations };
+  return { suggestions, unmatched, explanations };
 }

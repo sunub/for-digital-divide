@@ -1,0 +1,16 @@
+{
+  "subtype": "success",
+  "is_error": false,
+  "model": "claude-sonnet-5-5",
+  "num_turns": 1,
+  "duration_ms": 11165,
+  "total_cost_usd": 0.040214,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6590,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 1385
+  },
+  "permission_denials": [],
+  "result": "```tsx\n// 확인 필요: 제공된 문서에는 AlertDialog와 Button의 variant 값이 없습니다.\n// 아래의 AlertDialog 합성 API(Radix 방식)와 variant=\"danger\" | \"secondary\"는 가정이므로 실제 타입과 대조해 주세요.\nimport { useState } from \"react\";\nimport { AlertDialog, Button, Text } from \"@internal/design-system/components\";\nimport { Flex } from \"@internal/design-system/primitives\";\n\ninterface CancelTransferDialogProps {\n  open: boolean;\n  onOpenChange: (open: boolean) => void;\n  onConfirm: () => void;\n}\n\nfunction CancelTransferDialog({ open, onOpenChange, onConfirm }: CancelTransferDialogProps) {\n  return (\n    <AlertDialog.Root open={open} onOpenChange={onOpenChange}>\n      <AlertDialog.Trigger asChild>\n        <Button variant=\"danger\">송금 취소</Button>\n      </AlertDialog.Trigger>\n      <AlertDialog.Content>\n        <Flex flexDirection=\"column\" gap={4}>\n          <AlertDialog.Title>송금을 취소할까요?</AlertDialog.Title>\n          <AlertDialog.Description>\n            취소하면 진행 중인 송금이 중단되며, 다시 보내려면 처음부터 신청해야 합니다.\n          </AlertDialog.Description>\n          <Flex justifyContent=\"flex-end\" gap={2}>\n            <AlertDialog.Cancel asChild>\n              <Button variant=\"secondary\">돌아가기</Button>\n            </AlertDialog.Cancel>\n            <AlertDialog.Action asChild>\n              <Button variant=\"danger\" onClick={onConfirm}>\n                취소 확인\n              </Button>\n            </AlertDialog.Action>\n          </Flex>\n        </Flex>\n      </AlertDialog.Content>\n    </AlertDialog.Root>\n  );\n}\n\nexport function Screen() {\n  const [open, setOpen] = useState(false);\n  const [isCancelled, setIsCancelled] = useState(false);\n\n  return (\n    <Flex flexDirection=\"column\" alignItems=\"center\" gap={4} padding={6}>\n      <CancelTransferDialog\n        open={open}\n        onOpenChange={setOpen}\n        onConfirm={() => setIsCancelled(true)}\n      />\n      {isCancelled && <Text>송금이 취소되었습니다.</Text>}\n    </Flex>\n  );\n}\n```"
+}

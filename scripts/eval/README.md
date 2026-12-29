@@ -8,9 +8,22 @@
 |---|---|---|
 | `node scripts/eval/lib/self-check.mjs` | 타입 검사 판정기가 틀린 코드를 거르는지 확인 | 없음 |
 | `node scripts/eval/mcp-benchmark.mjs --tokenizer <js-tiktoken 경로>` | 정확성, 충족률, 토큰, 스타일 제안, 오류 처리 | 없음 |
-| `node scripts/eval/mcp-agent-eval.mjs --runs 3 [--baseline <이전 서버>]` | 같은 UI 과제를 조건별로 에이전트에게 시켜 채점 | 모델 호출 |
+| `node scripts/eval/mcp-agent-eval.mjs --runs 3 --conditions none,docs,source,mcp-before,mcp` | 저장된 응답 60개를 다시 채점 | 없음 |
+| `node scripts/eval/mcp-agent-eval.mjs --runs 3 --out <새 폴더> [--baseline <이전 서버>]` | 같은 UI 과제를 조건별로 에이전트에게 새로 시켜 채점 | 모델 호출 |
 
-에이전트 평가는 `--out` 폴더에 저장된 응답을 다시 호출하지 않는다. 새로 재려면 새 폴더를 지정한다.
+`--tokenizer` 를 빼면 토큰을 글자 수 ÷ 4로 어림한다. 기록과 같은 값을 보려면 js-tiktoken 을 저장소 밖에 설치하고(`npm install --prefix /tmp/tk js-tiktoken`) `/tmp/tk/node_modules/js-tiktoken` 을 넘긴다.
+
+에이전트 평가는 `--out` 폴더에 저장된 응답을 다시 호출하지 않는다. 새로 재려면 새 폴더를 지정한다. `results/agent/` 의 응답은 채점에 쓰는 항목과 모델 이름만 남긴 것이다.
+
+## 어느 코드로 쟀는가
+
+| 서버 | 충족률 | 화면당 토큰 | 코드 |
+|---|---|---|---|
+| 처음 | 24.8% | 5,154 | `5a83ebc` |
+| 개선 전 | 77.5% | 5,602 | `b660a43`. 데이터에 `Box`, `Flex`, `Grid` 와 빠져 있던 선택값을 더하고, 문서용 예시를 뺌 |
+| 개선 후 | 93.0% | 2,563 | `271bbd3`. 응답 형식, 스타일 제안, 오류 처리를 고침 |
+
+세 커밋을 각각 다시 빌드해 같은 값이 나오는 것을 확인했다 (2026-12-29). 에이전트 평가는 "처음" 서버로는 하지 않았다.
 
 ## 에이전트 평가 결과 (sonnet, 과제 4개 × 3회, 조건당 12회)
 

@@ -1,0 +1,16 @@
+{
+  "subtype": "success",
+  "is_error": false,
+  "model": "claude-sonnet-5-5",
+  "num_turns": 13,
+  "duration_ms": 13037,
+  "total_cost_usd": 0.0477609,
+  "usage": {
+    "input_tokens": 6,
+    "cache_creation_input_tokens": 7746,
+    "cache_read_input_tokens": 9449,
+    "output_tokens": 1582
+  },
+  "permission_denials": [],
+  "result": "```tsx\nimport { useState } from \"react\";\nimport {\n  AlertDialog,\n  AlertDialogAction,\n  AlertDialogCancel,\n  AlertDialogContent,\n  AlertDialogDescription,\n  AlertDialogFooter,\n  AlertDialogHeader,\n  AlertDialogTitle,\n  AlertDialogTrigger,\n  Button,\n} from \"@internal/design-system/components\";\nimport { Flex } from \"@internal/design-system/primitives\";\n\nexport function Screen() {\n  const [open, setOpen] = useState(false);\n\n  const handleConfirm = () => {\n    setOpen(false);\n  };\n\n  return (\n    <Flex justifyContent=\"center\" alignItems=\"center\" p={4}>\n      <AlertDialog open={open} onOpenChange={setOpen}>\n        <AlertDialogTrigger asChild>\n          <Button type=\"button\" variant=\"destructive\">\n            송금 취소\n          </Button>\n        </AlertDialogTrigger>\n        <AlertDialogContent>\n          <AlertDialogHeader>\n            <AlertDialogTitle>송금을 취소할까요?</AlertDialogTitle>\n            <AlertDialogDescription>\n              취소한 송금은 되돌릴 수 없어요. 다시 보내려면 처음부터 새로 신청해야 해요.\n            </AlertDialogDescription>\n          </AlertDialogHeader>\n          <AlertDialogFooter>\n            <AlertDialogCancel asChild>\n              <Button type=\"button\" variant=\"default\">\n                돌아가기\n              </Button>\n            </AlertDialogCancel>\n            <AlertDialogAction asChild>\n              <Button type=\"button\" variant=\"destructive\" onClick={handleConfirm}>\n                송금 취소하기\n              </Button>\n            </AlertDialogAction>\n          </AlertDialogFooter>\n        </AlertDialogContent>\n      </AlertDialog>\n    </Flex>\n  );\n}\n```"
+}

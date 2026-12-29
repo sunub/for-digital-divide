@@ -1,43 +1,36 @@
-import { execSync } from "child_process";
-import type { McpTool } from "./types.js";
-import { designSystemData, loadData } from "../data.js";
-import { ToolCategory } from "./category.js";
+import { execFile } from "node:child_process";
+import { promisify } from "node:util";
+import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { designSystemRoot, loadComponents, loadTokens } from "../data.js";
+import { errorResult, jsonResult } from "../response.js";
 
-export const refreshMcpData: McpTool<Record<string, never>> = {
-  name: "refresh_mcp_data",
-  annotations: {
-    category: ToolCategory.SYSTEM,
-    readOnlyHint: false,
-  },
-  schema: {},
-  handler: async () => {
-    try {
-      const root = designSystemData.designSystemRoot;
-      console.error(`Running build:mcp in ${root}...`);
-      execSync("pnpm build:mcp", { cwd: root });
+const run = promisify(execFile);
+const BUILD_TIMEOUT_MS = 120_000;
 
-      loadData();
-
-      return {
-        content: [
-          {
-            type: "text",
-            text: "MCP metadata generated and reloaded successfully!",
-          },
-        ],
-      };
-    } catch (error) {
-      const errorMessage =
-        error instanceof Error ? error.message : String(error);
-      return {
-        isError: true,
-        content: [
-          {
-            type: "text",
-            text: `Failed to refresh MCP metadata: ${errorMessage}`,
-          },
-        ],
-      };
-    }
-  },
-};
+export function registerRefreshMcpData(server: McpServer): void {
+  server.registerTool(
+    "refresh_mcp_data",
+    {
+      description:
+        "Rebuild the metadata after design system source changes. Writes files in packages/design-system/dist.",
+      annotations: { readOnlyHint: false },
+    },
+    async () => {
+      try {
+        console.error(`Running build:mcp in ${designSystemRoot}...`);
+        await run("pnpm", ["build:mcp"], {
+          cwd: designSystemRoot,
+          timeout: BUILD_TIMEOUT_MS,
+        });
+        loadTokens();
+        return jsonResult({
+          refreshed: true,
+          components: Object.keys(loadComponents()).length,
+        });
+      } catch (error) {
+        const reason = error instanceof Error ? error.message : String(error);
+        return errorResult(`Failed to refresh MCP metadata: ${reason}`);
+      }
+    },
+  );
+}

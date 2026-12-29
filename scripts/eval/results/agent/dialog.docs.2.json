@@ -1,0 +1,16 @@
+{
+  "subtype": "success",
+  "is_error": false,
+  "model": "claude-sonnet-5-5",
+  "num_turns": 1,
+  "duration_ms": 10439,
+  "total_cost_usd": 0.037964,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6590,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 1160
+  },
+  "permission_denials": [],
+  "result": "```tsx\nimport { useState } from \"react\";\nimport { AlertDialog, Button, Text } from \"@internal/design-system/components\";\nimport { Flex } from \"@internal/design-system/primitives\";\n\n// 확인 필요: 제공된 문서에 AlertDialog 의 API 와 Button 의 variant 목록이 없습니다.\n// 아래의 AlertDialog 합성 구조(Radix 방식)와 variant 값(\"danger\", \"secondary\")은 가정이므로\n// 실제 타입 정의와 대조해 주세요.\nexport function Screen() {\n  const [open, setOpen] = useState(false);\n\n  const handleConfirm = () => {\n    // 송금 취소 요청을 여기에서 연결합니다.\n    setOpen(false);\n  };\n\n  return (\n    <AlertDialog.Root open={open} onOpenChange={setOpen}>\n      <AlertDialog.Trigger asChild>\n        <Button variant=\"danger\">송금 취소</Button>\n      </AlertDialog.Trigger>\n\n      <AlertDialog.Content>\n        <Flex flexDirection=\"column\" gap={4}>\n          <AlertDialog.Title asChild>\n            <Text as=\"h2\">송금을 취소할까요?</Text>\n          </AlertDialog.Title>\n\n          <AlertDialog.Description asChild>\n            <Text>취소하면 이 송금은 진행되지 않으며, 되돌릴 수 없습니다.</Text>\n          </AlertDialog.Description>\n\n          <Flex justifyContent=\"flex-end\" gap={2}>\n            <AlertDialog.Cancel asChild>\n              <Button variant=\"secondary\">돌아가기</Button>\n            </AlertDialog.Cancel>\n            <AlertDialog.Action asChild>\n              <Button variant=\"danger\" onClick={handleConfirm}>\n                송금 취소 확인\n              </Button>\n            </AlertDialog.Action>\n          </Flex>\n        </Flex>\n      </AlertDialog.Content>\n    </AlertDialog.Root>\n  );\n}\n```"
+}

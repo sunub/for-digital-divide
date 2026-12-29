@@ -1,26 +1,24 @@
-import path from "path";
-import fs from "fs";
-import { fileURLToPath } from "url";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import type { SprinkleDefinition } from "@internal/design-system-linter";
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const designSystemRoot = path.resolve(__dirname, "../../design-system");
 const tokensPath = path.join(designSystemRoot, "dist/mcp-tokens.json");
 const componentsPath = path.join(designSystemRoot, "dist/mcp-components.json");
 
-export interface TokenCategoryData {
-  [tokenName: string]: string | Record<string, string>;
-}
-
 export interface TokensData {
-  [category: string]: TokenCategoryData;
+  sprinkles: SprinkleDefinition;
+  [category: string]: unknown;
 }
 
 export interface ComponentPropInfo {
   type: string;
   description: string;
-  defaultValue?: string;
+  required?: boolean;
+  defaultValue?: string | number | boolean;
 }
 
 export interface ComponentInfo {
@@ -28,46 +26,32 @@ export interface ComponentInfo {
   description: string;
   importPath: string;
   props: Record<string, ComponentPropInfo>;
+  sprinkles: boolean;
+  excludedSprinkles?: string[];
+  nativeProps: boolean;
+  examples: Array<{ scenario: string; code: string }>;
 }
 
-export interface ComponentsData {
-  [componentName: string]: ComponentInfo;
-}
+export type ComponentsData = Record<string, ComponentInfo>;
 
-let tokensData: TokensData = {};
-let componentsData: ComponentsData = {};
-
-export function loadData(): void {
+function readMetadata<T>(filePath: string): T {
   try {
-    if (fs.existsSync(tokensPath)) {
-      tokensData = JSON.parse(
-        fs.readFileSync(tokensPath, "utf-8"),
-      ) as TokensData;
-    } else {
-      console.error(`Tokens file not found at: ${tokensPath}`);
-    }
-    if (fs.existsSync(componentsPath)) {
-      componentsData = JSON.parse(
-        fs.readFileSync(componentsPath, "utf-8"),
-      ) as ComponentsData;
-    } else {
-      console.error(`Components file not found at: ${componentsPath}`);
-    }
+    return JSON.parse(fs.readFileSync(filePath, "utf-8")) as T;
   } catch (error) {
-    console.error("Error loading design system metadata:", error);
+    const reason = error instanceof Error ? error.message : String(error);
+    throw new Error(
+      `Cannot read design system metadata at ${filePath}. Run refresh_mcp_data or "pnpm build:mcp" in packages/design-system. (${reason})`,
+    );
   }
 }
 
-loadData();
+/** 매 호출마다 다시 읽어 최신 메타데이터를 쓴다. 파일이 없으면 던지고, SDK 가 isError 응답으로 바꾼다. */
+export function loadTokens(): TokensData {
+  return readMetadata<TokensData>(tokensPath);
+}
 
-export const designSystemData = {
-  get tokens(): TokensData {
-    return tokensData;
-  },
-  get components(): ComponentsData {
-    return componentsData;
-  },
-  get designSystemRoot(): string {
-    return designSystemRoot;
-  },
-};
+export function loadComponents(): ComponentsData {
+  return readMetadata<ComponentsData>(componentsPath);
+}
+
+export { designSystemRoot };

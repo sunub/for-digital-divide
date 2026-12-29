@@ -1,0 +1,16 @@
+{
+  "subtype": "success",
+  "is_error": false,
+  "model": "claude-sonnet-5-5",
+  "num_turns": 1,
+  "duration_ms": 10344,
+  "total_cost_usd": 0.035596,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6463,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 974
+  },
+  "permission_denials": [],
+  "result": "```tsx\nimport { Text, ThreeDButton } from \"@internal/design-system/components\";\nimport { Flex } from \"@internal/design-system/primitives\";\n\n// 확인 필요: 제공된 문서에 variant 키와 토큰 값 목록이 없어 \"display\", \"body\", \"confirm\", \"16\", \"100vh\"는 추정값입니다.\n// 문서의 컴포넌트 목록에 Tooltip이 없어, 도움말은 브라우저 기본 title 속성으로 대체했습니다.\nexport function Screen() {\n  return (\n    <Flex\n      direction=\"column\"\n      alignItems=\"center\"\n      justifyContent=\"center\"\n      gap=\"16\"\n      padding=\"16\"\n      minHeight=\"100vh\"\n    >\n      <Text as=\"h1\" variant=\"display\">\n        이체 완료\n      </Text>\n      <Text variant=\"body\">요청하신 금액을 안전하게 보냈어요.</Text>\n      <ThreeDButton variant=\"confirm\" status=\"resolved\">\n        완료\n      </ThreeDButton>\n      <Text\n        as=\"span\"\n        variant=\"body\"\n        tabIndex={0}\n        title=\"이체 내역은 거래 내역에서 다시 확인할 수 있어요.\"\n      >\n        도움말\n      </Text>\n    </Flex>\n  );\n}\n```"
+}

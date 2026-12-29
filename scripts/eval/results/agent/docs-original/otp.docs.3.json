@@ -1,0 +1,16 @@
+{
+  "subtype": "success",
+  "is_error": false,
+  "model": "claude-sonnet-5-5",
+  "num_turns": 1,
+  "duration_ms": 9645,
+  "total_cost_usd": 0.034744000000000004,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6465,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 888
+  },
+  "permission_denials": [],
+  "result": "```tsx\nimport { useState, type FormEvent } from \"react\";\nimport { Button, Surface, Text, TextField } from \"@internal/design-system/components\";\nimport { Flex } from \"@internal/design-system/primitives\";\n\nexport function Screen() {\n  const [code, setCode] = useState(\"\");\n  const [hasError, setHasError] = useState(true);\n  const [isPending, setIsPending] = useState(false);\n\n  const handleSubmit = (event: FormEvent) => {\n    event.preventDefault();\n    const isValid = /^\\d{6}$/.test(code);\n    setHasError(!isValid);\n    setIsPending(isValid);\n  };\n\n  return (\n    <Surface tone=\"subtle\" padding=\"24\">\n      <form onSubmit={handleSubmit} noValidate>\n        <Flex direction=\"column\" gap=\"16\">\n          <Text as=\"h2\">인증번호 확인</Text>\n          <Text>문자로 받은 인증번호 6자리를 입력해 주세요.</Text>\n          <TextField\n            label=\"인증번호\"\n            inputMode=\"numeric\"\n            autoComplete=\"one-time-code\"\n            maxLength={6}\n            value={code}\n            onChange={(event) => {\n              setCode(event.target.value);\n              setHasError(false);\n              setIsPending(false);\n            }}\n            error={hasError}\n            errorMessage={hasError ? \"인증번호 6자리를 정확히 입력해 주세요.\" : undefined}\n          />\n          <Button type=\"submit\" status={isPending ? \"pending\" : \"idle\"} disabled={isPending}>\n            확인\n          </Button>\n        </Flex>\n      </form>\n    </Surface>\n  );\n}\n```"
+}

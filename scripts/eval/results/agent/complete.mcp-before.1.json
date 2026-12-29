@@ -1,0 +1,16 @@
+{
+  "subtype": "success",
+  "is_error": false,
+  "model": "claude-sonnet-5-5",
+  "num_turns": 9,
+  "duration_ms": 12465,
+  "total_cost_usd": 0.0670163,
+  "usage": {
+    "input_tokens": 8,
+    "cache_creation_input_tokens": 13047,
+    "cache_read_input_tokens": 27023,
+    "output_tokens": 1211
+  },
+  "permission_denials": [],
+  "result": "```tsx\nimport { Text, ThreeDButton, Tooltip } from \"@internal/design-system/components\";\nimport { Flex } from \"@internal/design-system/primitives\";\n\nexport function Screen() {\n  return (\n    <Flex\n      direction=\"column\"\n      alignItems=\"center\"\n      justifyContent=\"center\"\n      gap={6}\n      padding={6}\n      minHeight=\"fullDvh\"\n      backgroundColor=\"background\"\n      borderRadius={undefined}\n      textAlign=\"center\"\n    >\n      <Flex direction=\"column\" alignItems=\"center\" gap={3} padding={0} backgroundColor=\"transparent\">\n        <Text as=\"h1\" variant=\"hero\">\n          이체 완료\n        </Text>\n        <Text as=\"p\" variant=\"description\">\n          요청하신 이체가 정상적으로 처리되었습니다.\n        </Text>\n      </Flex>\n\n      <ThreeDButton variant=\"confirm\" status=\"resolved\">\n        완료\n      </ThreeDButton>\n\n      <Tooltip.Provider>\n        <Tooltip.Trigger variant=\"default\" size=\"default\">\n          도움말\n        </Tooltip.Trigger>\n        <Tooltip.Content>이체 결과는 거래 내역에서 다시 확인할 수 있습니다.</Tooltip.Content>\n      </Tooltip.Provider>\n    </Flex>\n  );\n}\n```"
+}
