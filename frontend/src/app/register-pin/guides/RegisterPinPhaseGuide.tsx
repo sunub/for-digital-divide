@@ -80,7 +80,9 @@ export function RegisterPinPhaseGuide() {
           </li>
           <li className={styles.stepItem}>
             <div className={styles.stepNumber}>2</div>
-            <span>입력이 완료되면 확인 단계로 자동으로 넘어갑니다.</span>
+            <span>
+              '확인' 버튼을 누르면 번호가 등록되고 확인 단계로 넘어갑니다.
+            </span>
           </li>
         </ul>
       </Flex>
