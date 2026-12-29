@@ -56,9 +56,10 @@ export default async function middleware(req: NextRequest) {
   const deviceCookie = await decryptCookie(deviceToken);
 
   if (isMobile(userAgent)) {
+    // 주소를 바꾸지 않아야 휴대폰에서 보낸 링크를 PC에서 열었을 때 원래 화면이 나온다.
     const url = req.nextUrl.clone();
     url.pathname = "/mobile";
-    return redirectResponse(url);
+    return NextResponse.rewrite(url);
   }
 
   if (pathname === "/onboarding") {
