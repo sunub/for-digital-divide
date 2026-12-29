@@ -59,8 +59,8 @@ export function RegisterPinPhaseGuide() {
           <div>
             <h3 className={styles.infoTitle}>주의할 점</h3>
             <p className={styles.infoDescription}>
-              입력한 번호는 기기에 안전하게 암호화되어 저장됩니다. 타인에게 절대
-              노출되지 않도록 화면을 가리고 입력해 주세요.
+              연습용 서비스이니 실제 은행에서 쓰는 비밀번호는 넣지 마세요. 다른
+              사람이 보지 못하도록 화면을 가리고 입력해 주세요.
             </p>
           </div>
         </Flex>
@@ -80,7 +80,9 @@ export function RegisterPinPhaseGuide() {
           </li>
           <li className={styles.stepItem}>
             <div className={styles.stepNumber}>2</div>
-            <span>입력이 완료되면 확인 단계로 자동으로 넘어갑니다.</span>
+            <span>
+              '확인' 버튼을 누르면 번호가 등록되고 확인 단계로 넘어갑니다.
+            </span>
           </li>
         </ul>
       </Flex>
