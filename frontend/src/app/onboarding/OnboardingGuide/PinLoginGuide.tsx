@@ -25,8 +25,7 @@ export function PinLoginGuide() {
         icon={<MdDevices size={24} style={{ color: "var(--color-button)" }} />}
       >
         <Text as="p" variant="body" color={"text"}>
-          등록된 기기에서만 4자리 간편 비밀번호 로그인이 제공되어 해킹 및 도용
-          위험을 원천 차단합니다.
+          등록된 기기에서만 4자리 비밀번호로 로그인할 수 있습니다.
         </Text>
       </Instruction.InfoBox>
     </Instruction.Panel>
