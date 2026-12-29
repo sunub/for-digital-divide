@@ -16,7 +16,7 @@ export function PinLoginGuide() {
         as="h1"
         style={{ fontSize: "2rem", lineHeight: "1.2", margin: "1rem 0" }}
       >
-        6자리 비밀번호로
+        4자리 비밀번호로
         <br />더 쉽고 빠르게
       </Instruction.Title>
 
@@ -25,7 +25,7 @@ export function PinLoginGuide() {
         icon={<MdDevices size={24} style={{ color: "var(--color-button)" }} />}
       >
         <Text as="p" variant="body" color={"text"}>
-          등록된 기기에서만 6자리 간편 비밀번호 로그인이 제공되어 해킹 및 도용
+          등록된 기기에서만 4자리 간편 비밀번호 로그인이 제공되어 해킹 및 도용
           위험을 원천 차단합니다. 5회 이상 입력 오류 시 계정 보호를 위해 이메일
           본인 확인이 필요합니다.
         </Text>

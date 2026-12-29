@@ -27,7 +27,7 @@ export function RegisterPinPhaseGuide() {
         <span className={styles.titleHighlight}>비밀번호를 설정해 주세요</span>
       </h1>
       <p className={styles.description}>
-        지문이나 얼굴 인식 외에도, 공통으로 사용할 수 있는 6자리 숫자 비밀번호를
+        지문이나 얼굴 인식 외에도, 공통으로 사용할 수 있는 4자리 숫자 비밀번호를
         설정합니다.
       </p>
 
@@ -43,7 +43,7 @@ export function RegisterPinPhaseGuide() {
           <div>
             <h3 className={styles.infoTitle}>어떤 번호가 좋은가요?</h3>
             <p className={styles.infoDescription}>
-              연속된 숫자(123456)나 반복되는 숫자(111111), 그리고 생년월일이나
+              연속된 숫자(1234)나 반복되는 숫자(1111), 그리고 생년월일이나
               전화번호 등 유추하기 쉬운 번호는 피해서 안전하게 설정해 주세요.
             </p>
           </div>
@@ -75,7 +75,7 @@ export function RegisterPinPhaseGuide() {
           <li className={styles.stepItem}>
             <div className={styles.stepNumber}>1</div>
             <span>
-              아래 화면의 키패드를 눌러 사용할 6자리 숫자를 입력합니다.
+              아래 화면의 키패드를 눌러 사용할 4자리 숫자를 입력합니다.
             </span>
           </li>
           <li className={styles.stepItem}>

@@ -180,7 +180,7 @@ export const TRANSFER_GUIDE_CONTENT: Record<string, TransferGuideContent> = {
     title: "간편 비밀번호로",
     titleHighlight: "이체를 인증해 주세요",
     description:
-      "등록한 6자리 비밀번호를 입력하면 확인한 내용대로 이체가 실행됩니다.",
+      "등록한 4자리 비밀번호를 입력하면 확인한 내용대로 이체가 실행됩니다.",
     why: {
       title: "왜 필요한가요?",
       description:
@@ -189,7 +189,7 @@ export const TRANSFER_GUIDE_CONTENT: Record<string, TransferGuideContent> = {
     what: {
       title: "무엇을 해야 하나요?",
       description:
-        "주변에서 비밀번호가 보이지 않도록 한 뒤, 등록한 6자리 간편 비밀번호를 입력해 주세요.",
+        "주변에서 비밀번호가 보이지 않도록 한 뒤, 등록한 4자리 간편 비밀번호를 입력해 주세요.",
     },
     steps: [
       {
@@ -198,7 +198,7 @@ export const TRANSFER_GUIDE_CONTENT: Record<string, TransferGuideContent> = {
       },
       {
         id: "enter-pin",
-        text: "등록한 간편 비밀번호 6자리를 입력해 주세요.",
+        text: "등록한 간편 비밀번호 4자리를 입력해 주세요.",
       },
       {
         id: "wait-for-completion",

@@ -30,7 +30,7 @@ export function SuccessGuide() {
       </h1>
       <p className={styles.description}>
         지문 인식, PIN 번호 등 다양한 간편 로그인 방식이 있지만, 이번 단계에서는
-        안전한 6자리 PIN 번호를 등록합니다.
+        안전한 4자리 PIN 번호를 등록합니다.
       </p>
 
       <Grid className={styles.infoGrid}>
@@ -61,7 +61,7 @@ export function SuccessGuide() {
           <div>
             <h3 className={styles.infoTitle}>PIN 번호란 무엇인가요?</h3>
             <p className={styles.infoDescription}>
-              본인만이 알 수 있는 6자리의 숫자 비밀번호입니다. 111111과 같이
+              본인만이 알 수 있는 4자리의 숫자 비밀번호입니다. 1111과 같이
               연속되거나 생년월일 등 유추하기 쉬운 번호는 피해주세요.
             </p>
           </div>
@@ -76,7 +76,7 @@ export function SuccessGuide() {
         <ul className={styles.stepList}>
           <li className={styles.stepItem}>
             <div className={styles.stepNumber}>1</div>
-            <span>화면의 안내에 따라 사용할 6자리 PIN 번호를 입력합니다.</span>
+            <span>화면의 안내에 따라 사용할 4자리 PIN 번호를 입력합니다.</span>
           </li>
           <li className={styles.stepItem}>
             <div className={styles.stepNumber}>2</div>
