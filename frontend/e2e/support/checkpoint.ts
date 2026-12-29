@@ -88,7 +88,9 @@ async function readGuideSectionHeadings(page: Page): Promise<string[]> {
     .filter((text: string) => text.length > 0 && text !== "진행 안내");
 }
 
-async function scanAccessibility(page: Page): Promise<ScreenEvidence["axe"]> {
+export async function scanAccessibility(
+  page: Page,
+): Promise<ScreenEvidence["axe"]> {
   // 등장·퇴장 애니메이션 중간 프레임(반투명)은 사용자가 읽는 정지 상태가 아니므로, 애니메이션이 끝난 뒤 검사한다.
   await page
     .waitForFunction(
